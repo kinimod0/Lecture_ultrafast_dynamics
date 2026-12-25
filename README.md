@@ -2,7 +2,7 @@
 Python scripts for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
 
 ## Overview
-The scripts are written for master's students in theoretical physics who have attended Quantum Mechanics 1 and Computational Physics 1. We recommend this order:
+The scripts are written for master's students in theoretical physics. We recommend this order:
 
 | Script | You will learn | Runtime |
 |---|---|---|
