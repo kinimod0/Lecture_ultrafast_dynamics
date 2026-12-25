@@ -13,6 +13,15 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
+## Tests
+On every pull request, GitHub runs all notebooks, compares their results with exact solutions and checks the types. The same checks can be run locally in about a minute:
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+ty check
+```
+
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
 
