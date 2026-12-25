@@ -5,12 +5,12 @@ Jupyter notebooks for the lecture using numerical concepts for propagtion of phy
 All notebooks are tested under the following package-versions:
 |Package    | Version   |
 |---        |---        |
-|python     |3.9        |
-|numpy      |1.22.2     |
-|scipy      |1.7.3      |
-|matplotlib |3.3.4      |
-|ipython    |7.30.1     |
-|ipympl     |0.2.1      |
+|python     |3.13       |
+|numpy      |2.5.5      |
+|scipy      |1.18.1     |
+|matplotlib |3.11.2     |
+|ipython    |9.19.1     |
+|ipympl     |0.10.0     |
 
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
