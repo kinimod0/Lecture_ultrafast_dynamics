@@ -1,0 +1,126 @@
+"""Run all notebooks and compare their results with exact solutions and conservation laws."""
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+import nbformat
+import numpy as np
+import pytest
+from IPython.terminal.interactiveshell import TerminalInteractiveShell
+
+ROOT = Path(__file__).parents[1]
+
+
+def run_notebook(name: str) -> dict[str, Any]:
+    """Run all code cells of a notebook, an error in a cell is raised.
+
+    Args:
+        name: Name of the notebook without the file extension.
+
+    Returns:
+        All variables of the notebook after the last cell.
+    """
+    shell = TerminalInteractiveShell(simple_prompt = True)
+    for cell in nbformat.read(ROOT / f"{name}.ipynb", as_version = 4).cells:
+        if cell.cell_type == "code":
+            shell.run_cell(cell.source).raise_error()
+    return shell.user_ns
+
+
+@pytest.fixture(scope = "module", autouse = True)
+def notebook_directory() -> Iterator[None]:
+    """Run the notebooks in their directory, so that they find classes_and_functions."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(ROOT)
+        patch.syspath_prepend(ROOT)
+        yield
+
+
+@pytest.fixture(scope = "module")
+def tight_binding() -> dict[str, Any]:
+    """Run the tight-binding notebook once for all of its tests."""
+    return run_notebook("TightBindingModels")
+
+
+@pytest.fixture(scope = "module")
+def two_level() -> dict[str, Any]:
+    """Run the two-level notebook once for all of its tests."""
+    return run_notebook("two_level_system")
+
+
+@pytest.fixture(scope = "module")
+def hhg() -> dict[str, Any]:
+    """Run the notebook of the 1D atom once for all of its tests."""
+    return run_notebook("high_harmonic_generation")
+
+
+@pytest.fixture(scope = "module")
+def hydrogen() -> dict[str, Any]:
+    """Run the hydrogen notebook once for all of its tests."""
+    return run_notebook("hydrogen_atom")
+
+
+def test_one_band_model(tight_binding: dict[str, Any]) -> None:
+    """The Hamiltonians in real and in reciprocal space have the same eigenvalues."""
+    np.testing.assert_allclose(tight_binding["eps_r"], np.sort(tight_binding["eps_k"]), atol = 1e-12)
+
+
+def test_two_band_model(tight_binding: dict[str, Any]) -> None:
+    """The energies are eps0 -+ sqrt(dlt^2 + |1 + exp(ik)|^2)."""
+    root = np.sqrt(tight_binding["dlt"]**2 + 4 * np.cos(tight_binding["ks_64"] / 2)**2)
+    exact = tight_binding["eps0"] + np.stack((-root, root), axis = 1)
+    np.testing.assert_allclose(tight_binding["epsk_64"], exact, atol = 1e-12)
+
+
+def test_graphene_dirac_points(tight_binding: dict[str, Any]) -> None:
+    """The bands touch at K and K' and have the energies -3 and 3 at Gamma."""
+    kpts = np.array([[1 / 3, 1 / 3], [-1 / 3, -1 / 3], [0.0, 0.0]])
+    lower, upper = tight_binding["GetGraBands"](kpts)
+    np.testing.assert_allclose(lower, [0, 0, -3], atol = 1e-12)
+    np.testing.assert_allclose(upper, [0, 0, 3], atol = 1e-12)
+
+
+def test_two_level_exact_solution(two_level: dict[str, Any]) -> None:
+    """The quasienergies and the susceptibility match the exact solution in the rotating frame."""
+    omega, B_0, omega_0s = two_level["omega"], two_level["B_0"], two_level["omega_0s"]
+    rabi = np.sqrt((omega_0s - omega)**2 + B_0**2)
+    exact = np.sort(np.remainder(np.stack((omega + rabi, omega - rabi), axis = 1) / 2, omega), axis = 1)
+    np.testing.assert_allclose(two_level["quasienergies"], exact, atol = 1e-9)
+
+    # the susceptibility is the negative second derivative of the lower quasienergy
+    derivatives = [np.diff(energies[:, 0], 2) / two_level["domega_0s"]**2 for energies in (two_level["quasienergies"], exact)]
+    np.testing.assert_allclose(*derivatives, atol = 1e-5)
+
+
+def test_hhg_norm(hhg: dict[str, Any]) -> None:
+    """The norm of the 1D atom is conserved up to the error of the grid."""
+    norm = (np.abs(hhg["psi_t"])**2).dot(hhg["ham"].jac)
+    np.testing.assert_allclose(norm, 1, atol = 1e-6)
+
+
+def test_hhg_times(hhg: dict[str, Any]) -> None:
+    """The first saved states belong to the times in ts_plot."""
+    psi = hhg["psi0"]
+    for i_t in range(2 * hhg["ndt_save"]):
+        psi = hhg["CN"](float(hhg["ts"][i_t]), hhg["dt"], psi)
+    np.testing.assert_allclose(hhg["ts_plot"][2], hhg["ts"][2 * hhg["ndt_save"]])
+    np.testing.assert_allclose(hhg["psi_t"][2], psi, atol = 1e-12)
+
+
+def test_hydrogen_energies(hydrogen: dict[str, Any]) -> None:
+    """The energies of the s states are -1 / (2 n^2)."""
+    exact = -0.5 / np.arange(1, 11)**2
+    np.testing.assert_allclose(hydrogen["evals"], exact, rtol = 5e-4)
+
+
+def test_hydrogen_norm(hydrogen: dict[str, Any]) -> None:
+    """The norm of the hydrogen atom is conserved during the pulse."""
+    np.testing.assert_allclose(hydrogen["Rr_t"].dot(hydrogen["jac"]), 1, atol = 1e-10)
+
+
+def test_hydrogen_ehrenfest(hydrogen: dict[str, Any]) -> None:
+    """The dipole moment d follows the Ehrenfest theorem d'' = -<cos(theta) / r^2> - E."""
+    field = hydrogen["Et"](hydrogen["ts"])[1:-1]
+    acceleration = np.diff(hydrogen["dip"].real, 2) / hydrogen["dt"]**2
+    expected = -hydrogen["acc_dip"].real[1:-1] - field
+    np.testing.assert_allclose(acceleration, expected, atol = 0.02 * np.abs(field).max())
