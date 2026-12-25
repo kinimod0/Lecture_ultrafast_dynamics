@@ -1,10 +1,18 @@
 # %% [markdown]
 # ### High harmonic generation
 # In this notebook, I show you an implementation of an artificial one-dimensional atom in an electric field, including the calculation of high harmonics.
-# The Hamiltonian to be simulated has the form $$\hat{H} = \frac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \cos(\omega t).$$ Here, f(t) is the pulse envelope, which is usually chosen to have a $\sin^2$ shape.
-# We start by importing all the modules we will need. Since we also want to calculate matrix exponentials here, we will need the "sparse" modules of Scipy and, of course, work with arrays and vectorized functions in Numpy. For plotting, we use standard Matplotlib functions. The start of the propagation is set to $t=0$.
+# The Hamiltonian to be simulated has the form
+# $$\hat{H} = \frac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \cos(\omega t).$$
+# Here, f(t) is the pulse envelope, which is usually chosen to have a $\sin^2$ shape.
+# We start by importing all the modules we will need.
+# Since we also want to calculate matrix exponentials here, we will need the "sparse" modules of Scipy and, of course, work with arrays and vectorized functions in Numpy.
+# For plotting, we use standard Matplotlib functions.
+# The start of the propagation is set to $t=0$.
 #
-# The boundary conditions are $\psi(x_{\text{min}})=0$ and $\psi(x_{\text{max}})=0$ (Dirichlet). The outer points are continued outside the region. The matrix exponential is applied to a vector using a sparse matrix. However, it is also possible to define a linear operator directly in Scipy and use that instead.
+# The boundary conditions are $\psi(x_{\text{min}})=0$ and $\psi(x_{\text{max}})=0$ (Dirichlet).
+# The outer points are continued outside the region.
+# The matrix exponential is applied to a vector using a sparse matrix.
+# However, it is also possible to define a linear operator directly in Scipy and use that instead.
 
 # %%
 # # %matplotlib notebook
@@ -17,10 +25,16 @@ import scipy.sparse.linalg as ssla
 from classes_and_functions import Hamiltonian, venvelope, vpotential
 
 # %% [markdown]
-# Next, we define how large our system is by setting $x_{\text{min}}$ and $x_{\text{max}}$. The number of states to be calculated is then fixed with neigs.
-# The simulation region can be divided in different ways. We can either use a uniform grid with linspace or specify a non-uniform one, for example with a function.
-# To confirm the initial conditions, the envelope function in time, the potential function and the first 4 eigenstates are plotted. The eigenenergies are printed as well.
-# Note that the inner product carries the Jacobian determinant of the grid. The Hamiltonian is not Hermitian in its matrix representation and therefore does not produce orthonormal eigenvectors (under the standard inner product). They therefore have to be normalized again (see overlap). The resulting matrix is then diagonal.
+# Next, we define how large our system is by setting $x_{\text{min}}$ and $x_{\text{max}}$.
+# The number of states to be calculated is then fixed with neigs.
+# The simulation region can be divided in different ways.
+# We can either use a uniform grid with linspace or specify a non-uniform one, for example with a function.
+# To confirm the initial conditions, the envelope function in time, the potential function and the first 4 eigenstates are plotted.
+# The eigenenergies are printed as well.
+# Note that the inner product carries the Jacobian determinant of the grid.
+# The Hamiltonian is not Hermitian in its matrix representation and therefore does not produce orthonormal eigenvectors (under the standard inner product).
+# They therefore have to be normalized again (see overlap).
+# The resulting matrix is then diagonal.
 
 # %%
 neigs = 8  # number of eigenstates
@@ -84,7 +98,9 @@ for i in range(neigs):
     evecs[:, i] = evecs[:, i] / np.sqrt(overlap[i, i])
 
 # %% [markdown]
-# Now we still have to set the parameters of the pulse and pass them to the Hamiltonian. We want 10 optical cycles, a coupling strength of 0.2 and an angular frequency of 0.4. The end of the pulse is then uniquely determined by these parameters.
+# Now we still have to set the parameters of the pulse and pass them to the Hamiltonian.
+# We want 10 optical cycles, a coupling strength of 0.2 and an angular frequency of 0.4.
+# The end of the pulse is then uniquely determined by these parameters.
 
 # %%
 Nopt = 10  # number of optical cycles
@@ -96,7 +112,15 @@ ham.set_pulse_length(Tend)  # set the pulse length
 ham.minimal_coupling_phi(E_0, omega)  # coupling the field to the Hamiltonian
 
 # %% [markdown]
-# Now we come to the time propagation. Three methods are given here in the functions CFM4 (commutator-free Magnus, 4th order), CN (Crank-Nicolson) and exp_midpt (exponential midpoint). The initial vector is the ground state, and the time interval [0, Tend] is divided into nt parts. No step size adaptation is used here. The overlap with the ground state is stored in fidelity and the state at each saved time step in psi_t. It is not always necessary to save every time step taken by the propagator, so there is the option to reduce the number of saved times. For this, (nt - 1) / (nt_save - 1) should be an integer. You can try out the different propagators. Be careful with the matrix exponential methods if the norm of the matrix becomes large (e.g. for non-uniform grids).
+# Now we come to the time propagation.
+# Three methods are given here in the functions CFM4 (commutator-free Magnus, 4th order), CN (Crank-Nicolson) and exp_midpt (exponential midpoint).
+# The initial vector is the ground state, and the time interval [0, Tend] is divided into nt parts.
+# No step size adaptation is used here.
+# The overlap with the ground state is stored in fidelity and the state at each saved time step in psi_t.
+# It is not always necessary to save every time step taken by the propagator, so there is the option to reduce the number of saved times.
+# For this, (nt - 1) / (nt_save - 1) should be an integer.
+# You can try out the different propagators.
+# Be careful with the matrix exponential methods if the norm of the matrix becomes large (e.g. for non-uniform grids).
 
 # %%
 psi0 = evecs[:, 0]  # ground state
@@ -187,7 +211,9 @@ for i_t, t in enumerate(ts[:-1].tolist()):
         psi_t[i_t_ctr] = psi.copy()
 
 # %% [markdown]
-# Now the results can be plotted. The fidelity is shown over time and the state as an animation in position space. Only a section of the simulation region is shown, since this makes the effect easier to see.
+# Now the results can be plotted.
+# The fidelity is shown over time and the state as an animation in position space.
+# Only a section of the simulation region is shown, since this makes the effect easier to see.
 
 # %%
 plt.figure(figsize=(4, 2))
@@ -252,9 +278,14 @@ plt.grid()
 plt.show()
 
 # %% [markdown]
-# To calculate the high harmonics, we still need the dipole moment and its second derivative in time. We then have to calculate its Fourier transform and plot it. Before that, we multiply it by a Hann window. Otherwise, the high harmonics would be hidden by spectral leakage, since the acceleration does not vanish exactly at the end of the pulse.
+# To calculate the high harmonics, we still need the dipole moment and its second derivative in time.
+# We then have to calculate its Fourier transform and plot it.
+# Before that, we multiply it by a Hann window.
+# Otherwise, the high harmonics would be hidden by spectral leakage, since the acceleration does not vanish exactly at the end of the pulse.
 #
-# Caution: The weak high harmonics are sensitive to the grid. With the grid chosen here, the harmonics up to the 11th order are converged. With only half as many grid points, the 11th order would already be about 1000 times too strong.
+# Caution: The weak high harmonics are sensitive to the grid.
+# With the grid chosen here, the harmonics up to the 11th order are converged.
+# With only half as many grid points, the 11th order would already be about 1000 times too strong.
 
 # %%
 # calculation of the dipole moment
@@ -293,7 +324,9 @@ plt.grid(which="minor", linewidth=1.5, axis="x")
 plt.show()
 
 # %% [markdown]
-# We can also calculate the classical cutoff, above which the HHG intensity should decrease. It is given by $I_{\text{p}} + 3.17 U_{\text{p}}$. Here, $I_{\text{p}}$ is the ionization energy (in this case the difference between the ground state and zero energy) and $U_{\text{p}}$ is the ponderomotive energy of the electric field.
+# We can also calculate the classical cutoff, above which the HHG intensity should decrease.
+# It is given by $I_{\text{p}} + 3.17 U_{\text{p}}$.
+# Here, $I_{\text{p}}$ is the ionization energy (in this case the difference between the ground state and zero energy) and $U_{\text{p}}$ is the ponderomotive energy of the electric field.
 
 # %%
 Up = E_0**2 / (4 * omega**2)
