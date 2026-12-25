@@ -1,18 +1,30 @@
 # %% [markdown]
-# ### High harmonic generation
-# In this notebook, I show you an implementation of an artificial one-dimensional atom in an electric field, including the calculation of high harmonics.
-# The Hamiltonian to be simulated has the form
-# $$\hat{H} = \frac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \cos(\omega t).$$
-# Here, f(t) is the pulse envelope, which is usually chosen to have a $\sin^2$ shape.
-# We start by importing all the modules we will need.
-# Since we also want to calculate matrix exponentials here, we will need the "sparse" modules of Scipy and, of course, work with arrays and vectorized functions in Numpy.
-# For plotting, we use standard Matplotlib functions.
-# The start of the propagation is set to $t=0$.
+# # High harmonic generation
+# An atom in a strong laser field emits light at multiples of the laser frequency, the high harmonics.
+# They are the basis of attosecond physics, because many harmonics together form light pulses that are shorter than a femtosecond.
+# Here, we simulate this process for an artificial one-dimensional atom with a single electron.
 #
-# The boundary conditions are $\psi(x_{\text{min}})=0$ and $\psi(x_{\text{max}})=0$ (Dirichlet).
-# The outer points are continued outside the region.
-# The matrix exponential is applied to a vector using a sparse matrix.
-# However, it is also possible to define a linear operator directly in Scipy and use that instead.
+# In this script, you will
+# - solve the time-dependent Schrödinger equation on a grid, without perturbation theory,
+# - calculate the emitted spectrum from the motion of the electron,
+# - compare it with the three-step model, which explains the process with a classical electron.
+#
+# The Hamiltonian in the dipole approximation and the length gauge is
+# $$\hat{H}(t) = \frac{1}{2}\hat{p}^2 + V(\hat{x}) + E_0 \hat{x} f(t) \cos(\omega t),$$
+# with the envelope of the pulse $f(t) = \sin^2(\pi t / T_{\text{end}})$ for $0 \le t \le T_{\text{end}}$.
+# The atom is described by the soft-core potential
+# $$V(x) = -\frac{\alpha V_0}{\sqrt{(\beta x)^2 + \alpha^2}},$$
+# which behaves like a Coulomb potential for large $|x|$, but stays finite at $x=0$.
+#
+# **Atomic units:** we set $\hbar = m_{\text{e}} = e = 4\pi\varepsilon_0 = 1$.
+# The units are then given by the hydrogen atom:
+#
+# | Quantity | 1 a.u. |
+# |---|---|
+# | Length | 0.0529 nm (Bohr radius) |
+# | Energy | 27.2 eV (twice the ionization energy of hydrogen) |
+# | Time | 24.2 as |
+# | Electric field | $5.14 \cdot 10^{11}$ V/m |
 
 # %%
 # # %matplotlib notebook
@@ -25,24 +37,28 @@ import scipy.sparse.linalg as ssla
 from classes_and_functions import Hamiltonian, venvelope, vpotential
 
 # %% [markdown]
-# Next, we define how large our system is by setting $x_{\text{min}}$ and $x_{\text{max}}$.
-# The number of states to be calculated is then fixed with neigs.
-# The simulation region can be divided in different ways.
-# We can either use a uniform grid with linspace or specify a non-uniform one, for example with a function.
-# To confirm the initial conditions, the envelope function in time, the potential function and the first 4 eigenstates are plotted.
-# The eigenenergies are printed as well.
-# Note that the inner product carries the Jacobian determinant of the grid.
-# The Hamiltonian is not Hermitian in its matrix representation and therefore does not produce orthonormal eigenvectors (under the standard inner product).
-# They therefore have to be normalized again (see overlap).
-# The resulting matrix is then diagonal.
+# ### Grid and eigenstates
+# The wave function is calculated at nx points between xmin and xmax, and it vanishes outside of this region (Dirichlet boundary conditions).
+# The region has to be large, because the electron can move far away from the atom during the pulse.
+# Most of the points are needed close to the atom, where the potential is steep.
+# We therefore use a non-uniform grid, $x = \text{sgn}(y)\, y^2$ with equally spaced $y$.
+# You can also try the other grids in the comments.
+#
+# On a non-uniform grid, every point represents an interval of different length.
+# Integrals become weighted sums, $\int |\psi|^2 \,\mathrm{d}x \approx \sum_i J_i |\psi_i|^2$, with the weights $J_i$ stored in *ham.jac*.
+# This has a consequence: the matrix of the Hamiltonian is not Hermitian in the usual sense, but only with respect to this weighted scalar product.
+# The eigenvectors from Scipy therefore have to be normalized again, and their overlap has to be calculated with the weights as well.
+#
+# The following cell calculates the lowest neigs eigenstates.
+# It also plots the shape of a pulse envelope, the potential and the probability density of the first 4 states.
 
 # %%
 neigs = 8  # number of eigenstates
-xmin = -160  # left end of the x intervall
-xmax = 160  # right end of the x intervall
+xmin = -160  # left end of the x interval
+xmax = 160  # right end of the x interval
 nx = 801  # number of x points
 
-# different grid definitons for xmin to xmax
+# different grid definitions for xmin to xmax
 # random grid:
 # xs = np.cumsum(np.random.rand(nx))
 # xs = (xs - xs[0]) / (xs[-1] - xs[0]) * (xmax - xmin) + xmin
@@ -59,8 +75,9 @@ ts = np.linspace(-5, 10, 101)
 plt.figure()
 plt.plot(ts, venvelope(ts, 5))
 plt.title("Envelope function")
-plt.xlabel(r"$t \,$[arb.u.]")
+plt.xlabel(r"$t \,$[a.u.]")
 plt.ylabel(r"$f(t)\,[1]$")
+plt.grid()
 plt.show()
 
 
@@ -76,18 +93,9 @@ plt.figure()
 plt.plot(xs, vpotential(xs))
 plt.title("Potential function")
 plt.xlim(-5, 5)
-plt.xlabel(r"$x \,$[arb.u.]")
-plt.ylabel(r"$V(x) \,$[arb.u.]")
-plt.show()
-
-# plot of the probability density over position
-plt.figure()
-for i in range(4):
-    plt.plot(xs, np.abs(evecs[:, i]) ** 2)
-plt.title("Probability density")
-plt.xlim(-40, 40)
-plt.xlabel(r"$x \,$[arb.u.]")
-plt.ylabel(r"$|\psi|^2 \,$[arb.u.]")
+plt.xlabel(r"$x \,$[a.u.]")
+plt.ylabel(r"$V(x) \,$[a.u.]")
+plt.grid()
 plt.show()
 
 # calculation of the overlap of the eigenstates in the new inner product
@@ -97,10 +105,23 @@ for i in range(neigs):
         overlap[i, j] = evecs[:, i].conj().dot(ham.jac * evecs[:, j]).real
     evecs[:, i] = evecs[:, i] / np.sqrt(overlap[i, i])
 
+# plot of the probability density over position
+plt.figure()
+for i in range(4):
+    plt.plot(xs, np.abs(evecs[:, i]) ** 2)
+plt.title("Probability density")
+plt.xlim(-40, 40)
+plt.xlabel(r"$x \,$[a.u.]")
+plt.ylabel(r"$|\psi|^2 \,$[a.u.]")
+plt.grid()
+plt.show()
+
 # %% [markdown]
-# Now we still have to set the parameters of the pulse and pass them to the Hamiltonian.
-# We want 10 optical cycles, a coupling strength of 0.2 and an angular frequency of 0.4.
-# The end of the pulse is then uniquely determined by these parameters.
+# ### Laser pulse
+# The ground state has the energy -0.99, so the ionization energy is $I_{\text{p}} = 0.99$ (26.9 eV).
+# The pulse has 10 optical cycles with the angular frequency 0.4 and the field strength 0.2.
+# This corresponds to a wavelength of 114 nm and a peak intensity of $1.4 \cdot 10^{15}$ W/cm².
+# A single photon does not have enough energy to ionize the atom, at least three are needed.
 
 # %%
 Nopt = 10  # number of optical cycles
@@ -112,15 +133,25 @@ ham.set_pulse_length(Tend)  # set the pulse length
 ham.minimal_coupling_phi(E_0, omega)  # coupling the field to the Hamiltonian
 
 # %% [markdown]
-# Now we come to the time propagation.
-# Three methods are given here in the functions CFM4 (commutator-free Magnus, 4th order), CN (Crank-Nicolson) and exp_midpt (exponential midpoint).
-# The initial vector is the ground state, and the time interval [0, Tend] is divided into nt parts.
-# No step size adaptation is used here.
-# The overlap with the ground state is stored in fidelity and the state at each saved time step in psi_t.
-# It is not always necessary to save every time step taken by the propagator, so there is the option to reduce the number of saved times.
-# For this, (nt - 1) / (nt_save - 1) should be an integer.
-# You can try out the different propagators.
-# Be careful with the matrix exponential methods if the norm of the matrix becomes large (e.g. for non-uniform grids).
+# ### Time propagation
+# For a short time step $\Delta t$, the Hamiltonian changes only little, and we can use its value in the middle of the step,
+# $$\psi(t + \Delta t) \approx \mathrm{e}^{-\mathrm{i}\hat{H}(t + \Delta t/2)\Delta t}\, \psi(t).$$
+# Three methods are implemented:
+# - *exp_midpt* applies this matrix exponential directly (exponential midpoint rule).
+# - *CN* approximates it by a fraction (Crank-Nicolson), which requires solving a system of linear equations in each step,
+# $$\left(1 + \frac{\mathrm{i}\Delta t}{2}\hat{H}\right)\psi(t + \Delta t) = \left(1 - \frac{\mathrm{i}\Delta t}{2}\hat{H}\right)\psi(t).$$
+# - *CFM4* uses the Hamiltonian at two times in each step (commutator-free Magnus method).
+#
+# The error at the end of the pulse is proportional to $\Delta t^2$ for the first two and to $\Delta t^4$ for the last one.
+# All three conserve the norm.
+# We use Crank-Nicolson, because the effort for the matrix exponentials grows with the norm of the matrix.
+# This norm is very large here, since the grid is very fine close to the atom.
+# Caution: with this grid, the other two methods take about 1000 times longer, which means hours.
+# To try them out, use a uniform grid with fewer points, for example nx = 201 between -40 and 40.
+#
+# The time interval [0, Tend] is divided into nt points.
+# Only nt_save of them are saved in psi_t, and (nt - 1) / (nt_save - 1) has to be an integer.
+# The overlap with the ground state $|\langle\psi_0|\psi(t)\rangle|$ is stored in fidelity.
 
 # %%
 psi0 = evecs[:, 0]  # ground state
@@ -211,15 +242,14 @@ for i_t, t in enumerate(ts[:-1].tolist()):
         psi_t[i_t_ctr] = psi.copy()
 
 # %% [markdown]
-# Now the results can be plotted.
-# The fidelity is shown over time and the state as an animation in position space.
-# Only a section of the simulation region is shown, since this makes the effect easier to see.
+# The fidelity shows how much of the ground state is left, and the animation shows the motion of the electron close to the atom.
+# Look at what happens outside of the central peak: parts of the wave function leave the atom and come back when the field changes its direction.
 
 # %%
 plt.figure(figsize=(4, 2))
 plt.plot(ts_plot, fidelity)
 plt.title("Fidelity")
-plt.xlabel(r"time$\,$[arb.u.]")
+plt.xlabel(r"time$\,$[a.u.]")
 plt.ylabel(r"fidelity$\,$[1]")
 plt.grid()
 plt.show()
@@ -230,8 +260,8 @@ fig, ax = plt.subplots()
 
 (line,) = ax.plot(xs, np.abs(psi_t[0]) ** 2)
 plt.xlim(-30, 30)
-plt.xlabel(r"x$\,$[arb.u.]")
-plt.ylabel(r"probability density$\,$[1]")
+plt.xlabel(r"x$\,$[a.u.]")
+plt.ylabel(r"probability density$\,$[a.u.]")
 plt.grid()
 
 
@@ -263,7 +293,10 @@ ani = animation.FuncAnimation(fig, animate, frames=nt_save, init_func=init, inte
 plt.show()
 
 # %% [markdown]
-# It is always a good idea to look at the occupations of the eigenstates over time, since they provide information about the nonlinear processes.
+# ### Occupation of the eigenstates
+# The occupations $|\langle\psi_n|\psi(t)\rangle|^2$ show which bound states take part in the process.
+# At the end of the pulse, only about 70 % of the electron is still in the ground state.
+# First-order perturbation theory would not be valid here.
 
 # %%
 n_i = np.empty((nt_save, neigs))
@@ -272,20 +305,16 @@ for i in range(neigs):
 
 plt.figure()
 plt.plot(ts_plot, n_i)
-plt.xlabel(r"time$\,$[arb.$\,$u.]")
+plt.xlabel(r"time$\,$[a.u.]")
 plt.ylabel(r"occupation$\,$[1]")
 plt.grid()
 plt.show()
 
 # %% [markdown]
-# To calculate the high harmonics, we still need the dipole moment and its second derivative in time.
-# We then have to calculate its Fourier transform and plot it.
-# Before that, we multiply it by a Hann window.
-# Otherwise, the high harmonics would be hidden by spectral leakage, since the acceleration does not vanish exactly at the end of the pulse.
-#
-# Caution: The weak high harmonics are sensitive to the grid.
-# With the grid chosen here, the harmonics up to the 11th order are converged.
-# With only half as many grid points, the 11th order would already be about 1000 times too strong.
+# ### Dipole moment
+# The electron is accelerated by the field and by the atom, and an accelerated charge emits radiation.
+# We therefore need the dipole moment, which is up to the sign the mean position of the electron,
+# $$d(t) = \langle\psi(t)|\hat{x}|\psi(t)\rangle.$$
 
 # %%
 # calculation of the dipole moment
@@ -297,11 +326,41 @@ for i_t in range(nt_save):
 plt.figure()
 plt.title("Dipole moment over time")
 plt.plot(ts_plot, dip_x)
-plt.xlabel(r"time$\,$[arb.$\,$u.]")
-plt.ylabel(r"dipole moment$\,$[arb.$\,$u.]")
+plt.xlabel(r"time$\,$[a.u.]")
+plt.ylabel(r"dipole moment$\,$[a.u.]")
 plt.grid()
 plt.show()
 
+# %% [markdown]
+# ### Three-step model
+# The high harmonics can be understood with a simple model:
+# 1. **Ionization:** close to the maximum of the field, a part of the wave function tunnels out of the atom.
+# 2. **Acceleration:** the free electron is accelerated by the field, first away from the atom and then back.
+# 3. **Recombination:** when it returns, it can fall back into the ground state.
+#    Its kinetic energy and the ionization energy $I_{\text{p}}$ are emitted as a single photon.
+#
+# For a classical electron, the kinetic energy at the return is at most $3.17\,U_{\text{p}}$, with the ponderomotive energy $U_{\text{p}} = E_0^2 / (4\omega^2)$.
+# This is the mean kinetic energy of the oscillation of a free electron in the field.
+# The model therefore predicts that the spectrum ends at the cutoff
+# $$\omega_{\text{max}} = I_{\text{p}} + 3.17\,U_{\text{p}}.$$
+#
+# It assumes that the electron tunnels, which is the case if the Keldysh parameter $\gamma = \sqrt{I_{\text{p}} / (2 U_{\text{p}})}$ is small compared to 1.
+# For $\gamma \gg 1$, the electron absorbs several photons instead (multiphoton regime).
+
+# %%
+Up = E_0**2 / (4 * omega**2)  # ponderomotive energy
+Ip = -evals[0]  # ionization energy
+cutoff = (3.17 * Up + Ip) / omega  # in units of the laser frequency
+print("Keldysh parameter:", np.sqrt(Ip / (2 * Up)))
+print("Cutoff:", cutoff)
+
+# %% [markdown]
+# ### Spectrum
+# The intensity of the emitted light is proportional to the squared Fourier transform of the acceleration $\ddot{d}(t)$.
+# Before the Fourier transform, we multiply the acceleration by a Hann window.
+# Otherwise, the high harmonics would be hidden by spectral leakage, since the acceleration does not vanish exactly at the end of the pulse.
+
+# %%
 # acceleration of the dipole moment and Fourier transform
 acc_dip_x = np.diff(dip_x, 2)
 fft_acc_dip_x = np.abs(np.fft.fft(acc_dip_x * np.hanning(nt_save - 2))) ** 2  # Hann window against spectral leakage
@@ -310,28 +369,57 @@ sort_freq = np.argsort(freq)
 omegas = 2 * np.pi * freq[sort_freq]
 fft_acc_dip_x = fft_acc_dip_x[sort_freq]
 
-# plot of the high harmonic spectrum
+# plot of the high harmonic spectrum up to a bit more than the cutoff
+orders = omegas / omega
+order_max = max(12, 1.5 * cutoff)
+shown = (orders > 0) & (orders < order_max)
+
 fig, ax = plt.subplots()
-plt.title("High harmonic spectrum")
-plt.plot(np.real(omegas / omega), np.log(fft_acc_dip_x))
+ax.set_title("High harmonic spectrum")
+ax.semilogy(orders[shown], fft_acc_dip_x[shown])
+ax.axvline(cutoff, c="k", ls="--", label="cutoff")
 ax.set_xlabel(r"freq$\,$[$\omega$]")
-ax.set_ylabel(r"intensity$\,$[arb.$\,$u.]")
-plt.xlim(0, 12)
-# plt.ylim(-11, -3)
-minor_ticks = np.arange(1, 12, 2)
-ax.set_xticks(minor_ticks, minor=True)
-plt.grid(which="minor", linewidth=1.5, axis="x")
+ax.set_ylabel(r"intensity$\,$[arb. u.]")
+ax.set_xlim(0, order_max)
+ax.set_xticks(np.arange(1, order_max, 2))
+ax.grid()
+ax.legend()
 plt.show()
 
 # %% [markdown]
-# We can also calculate the classical cutoff, above which the HHG intensity should decrease.
-# It is given by $I_{\text{p}} + 3.17 U_{\text{p}}$.
-# Here, $I_{\text{p}}$ is the ionization energy (in this case the difference between the ground state and zero energy) and $U_{\text{p}}$ is the ponderomotive energy of the electric field.
-
-# %%
-Up = E_0**2 / (4 * omega**2)
-Ip = -evals[0]
-(3.17 * Up + Ip) / omega
+# **Only odd harmonics appear.**
+# The potential is symmetric, and after half a cycle the field points in the opposite direction.
+# The electron then repeats its motion mirrored, $d(t + T/2) = -d(t)$ with the period $T = 2\pi/\omega$.
+# The Fourier series of such a function contains only odd multiples of $\omega$.
+# This is exact only for a field that is periodic, so it holds well for a long pulse.
+#
+# **There is no plateau.**
+# From the 3rd order on, the intensity drops by several orders of magnitude from one harmonic to the next.
+# The Keldysh parameter is 2.8 and the cutoff is at the 3rd order, so we are in the multiphoton regime, and the three-step model does not apply.
+# High harmonic generation is known for the opposite case: many harmonics with a similar intensity, the plateau, which ends at the cutoff.
+# You will find it in exercise 1.
+#
+# Caution: The weak high harmonics are sensitive to the grid.
+# With the grid chosen here, the harmonics up to the 11th order are converged.
+# With only half as many grid points, the 11th order would already be about 1000 times too strong.
 
 # %% [markdown]
-# So if we had such a setup, we could illuminate a cloud of atoms with a linearly polarized laser and measure the high harmonics of the laser frequency with a photodetector.
+# **Exercises**
+# 1. **Plateau and cutoff:** change the pulse to omega = 0.1, E_0 = 0.12 and Nopt = 6.
+#    Calculate the Keldysh parameter and the cutoff before you run the script.
+#    Compare the spectrum with the one above.
+#    What would move the cutoff to an even higher order, halving omega or doubling E_0?
+#    What speaks against simply increasing E_0 further?
+# 2. **Perturbation theory:** the intensity of the harmonic of order $n$ should be proportional to $E_0^{2n}$ for weak fields.
+#    Check this with E_0 = 0.05 and E_0 = 0.1.
+#    Does it still hold between 0.1 and 0.2?
+#    For the weak fields, there is also a small peak just below the 2nd order.
+#    Compare its position with the differences between the eigenenergies.
+# 3. **Classical electron:** solve Newton's equation for a free electron in the field $E_0 \cos(\omega t)$, which starts at rest at $x = 0$ at different times.
+#    Calculate its kinetic energy when it returns to $x = 0$ for the first time.
+#    Show that the maximum is $3.17\,U_{\text{p}}$, and find the phase of the field at which this electron starts.
+# 4. **Even harmonics:** break the symmetry of the potential with
+#    `ham = Hamiltonian(xs, pot_func=lambda x: vpotential(x) + 0.5 * x * np.exp(-(x**2) / 4), order=4)`.
+#    What changes in the spectrum, and why?
+# 5. **Convergence:** repeat exercise 1 with different values of nt and nx.
+#    Up to which order can you trust the spectrum?
