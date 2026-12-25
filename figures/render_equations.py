@@ -22,8 +22,8 @@ equations = {
         r"$\hat{H}=\dfrac{\omega_0}{2} \hat{\sigma}_z + \dfrac{B_0}{2} ( \hat{\sigma}_x \,\cos(\omega t) + \hat{\sigma}_y \,\sin(\omega t))$"
     ],
     "eq_susceptibility": [
-        r"$M^{(z)} \sim \partial E / \partial \omega_0$",
-        r"$\chi_{\mathrm{m}}^{(zz)} \sim \partial^2 E / \partial \omega_0^2$",
+        r"$M^{(z)} = -\partial \varepsilon / \partial \omega_0$",
+        r"$\chi_{\mathrm{m}}^{(zz)} = -\partial^2 \varepsilon / \partial \omega_0^2$",
     ],
 }
 

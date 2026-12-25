@@ -1,6 +1,18 @@
 # __Lecture: Ultrafast dynamics__
 Python scripts for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
 
+## Overview
+The scripts are written for master's students in theoretical physics who have attended Quantum Mechanics 1 and Computational Physics 1. We recommend this order:
+
+| Script | You will learn | Runtime |
+|---|---|---|
+| 1. [Tight-binding models](TightBindingModels.py) | Band structures in real and in reciprocal space, band gaps and the Dirac points of graphene | a few seconds |
+| 2. [Two-level system](two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
+| 3. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
+| 4. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+
+The hydrogen atom builds on the one-dimensional atom, and the two-level system uses the analogy to Bloch's theorem. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
 
@@ -80,10 +92,10 @@ Generic two-level system subjected to an external classical field is described v
 <img src='figures/two_level.png' width = 400>
 </p>
 
-Calculations of various expectation values like magnetization and susceptibility
+The magnetization and the susceptibility are derivatives of the quasienergy *ε*:
 
 <p align = "center">
-<img src='figures/eq_susceptibility.png' width = 149 alt = "Magnetization M ~ ∂E/∂ω₀ and susceptibility χ ~ ∂²E/∂ω₀²">
+<img src='figures/eq_susceptibility.png' width = 158 alt = "Magnetization M = -∂ε/∂ω₀ and susceptibility χ = -∂²ε/∂ω₀²">
 </p>
 
 # Tight-Binding models
