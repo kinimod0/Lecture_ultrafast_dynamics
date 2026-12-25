@@ -1,16 +1,17 @@
 # __Lecture: Ultrafast dynamics__
 Jupyter notebooks for the lecture using numerical concepts for propagtion of physical systems in time and calculation of eigenenergiesm and other expectation values.
 
-## Required packages:
-All notebooks are tested under the following package-versions:
-|Package    | Version   |
-|---        |---        |
-|python     |3.13       |
-|numpy      |2.5.5      |
-|scipy      |1.18.1     |
-|matplotlib |3.11.2     |
-|ipython    |9.19.1     |
-|ipympl     |0.10.0     |
+## Installation
+The notebooks are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
+
+```bash
+git clone https://github.com/kinimod0/Lecture_ultrafast_dynamics.git
+cd Lecture_ultrafast_dynamics
+python -m venv .venv
+source .venv/bin/activate    # on Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+jupyter lab
+```
 
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
