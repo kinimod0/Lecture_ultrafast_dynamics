@@ -16,7 +16,9 @@ jupyter lab
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
 
-$$ \hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left(-\frac{1}{2 r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial}{\partial r} \Psi_{\ell}(r, t) \right) + \frac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t) - \frac{1}{r}\Psi_{\ell}(r, t)\right) Y_{\ell,m}(\theta,\varphi).$$
+<p align = "center">
+<img src='figures/eq_hydrogen.png' width = 405 alt = "Hamiltonian of the hydrogen atom in spherical coordinates: radial kinetic energy, centrifugal term and Coulomb potential">
+</p>
 
 <p align = "center">
 <img src='figures/Hydrogen_Pulse.png' width = 400>
@@ -25,8 +27,13 @@ $$ \hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left(-\frac{1}{2 r^2}
 
 # High harmonic generation (HHG)
 Artificial one-dimensional atom of the form 
-$$\hat{H} = \frac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \cos(\omega t),$$
-where $f(t)$ is the envelope function of a $\sin^2-\!$ laser pulse. We choose Dirichlet boundary conditions, $\psi(x_{\text{min}})=0$ and $\psi(x_{\text{max}})=0$.
+
+<p align = "center">
+<img src='figures/eq_hhg.png' width = 290 alt = "H = p²/2 + V(x) + E₀ x f(t) cos(ωt)">
+</p>
+
+where *f*(*t*) is the envelope function of a sin² laser pulse. We choose Dirichlet boundary conditions, i.e. *ψ* = 0 at both ends of the grid.
+
 <p align = "center">
 <img src='figures/HHG.png' width = 400>
 </p>
@@ -35,15 +42,19 @@ where $f(t)$ is the envelope function of a $\sin^2-\!$ laser pulse. We choose Di
 # Two-level system
 Generic two-level system subjected to an external classical field is described via the Hamiltonian
 
-$$\hat{H}=\frac{\omega_0}{2} \hat{\sigma}_z + \frac{B_0}{2} ( \hat{\sigma}_x \cos(\omega t) + \hat{\sigma}_y \sin(\omega t)).$$
+<p align = "center">
+<img src='figures/eq_two_level.png' width = 338 alt = "H = ω₀/2 σz + B₀/2 (σx cos(ωt) + σy sin(ωt))">
+</p>
 
 <p align = "center">
 <img src='figures/two_level.png' width = 400>
 </p>
 
 Calculations of various expectation values like magnetization and susceptibility
-$$M^{(z)} \sim \partial E / \partial \omega_0,$$
-$$\chi_{\mathrm{m}}^{(zz)} \sim \partial^2 E / \partial \omega_0^2.$$
+
+<p align = "center">
+<img src='figures/eq_susceptibility.png' width = 149 alt = "Magnetization M ~ ∂E/∂ω₀ and susceptibility χ ~ ∂²E/∂ω₀²">
+</p>
 
 # Tight-Binding models
 Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
