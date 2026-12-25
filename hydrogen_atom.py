@@ -1,10 +1,17 @@
 # %% [markdown]
 # ### High harmonic generation: hydrogen atom
-# In this notebook, we look at high harmonic generation for a hydrogen atom. The method for the time propagation is the *Multiphoton-Matrix-Iterative-Method* from the lecture (following https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125).
-# In atomic units, the stationary Hamiltonian is $$\hat{H}_0 \Psi(\vec{r}, t) = \left(\frac{1}{2}\hat{p}^2 + \hat{V}(\vec{r})\right)\Psi(\vec{r}, t) \quad\Rightarrow\quad \hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left\{-\frac{1}{2 r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial}{\partial r} \Psi_{\ell}(r, t) \right) + \frac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t) - \frac{1}{r}\Psi_{\ell}(r, t)\right\}Y_{\ell,m}(\theta,\varphi).$$
-# The second step uses the fact that the spherical harmonics form an eigenbasis for the angular components. At least for the static Schrödinger equation, this effectively leaves a one-dimensional problem, which can be solved for the ground state. To reduce the matrix norm, the part with the first derivative can be eliminated here using the Lamé coefficients. For this, we substitute $\Psi_{\ell}(r,t)=R_{\ell}(r,t)/r$. The resulting boundary conditions at $r=0$ and $r=r_{\text{max}}$ are of Dirichlet type.
+# In this notebook, we look at high harmonic generation for a hydrogen atom.
+# The method for the time propagation is the *Multiphoton-Matrix-Iterative-Method* from the lecture (following https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125).
+# In atomic units, the stationary Hamiltonian is
+# $$\hat{H}_0 \Psi(\vec{r}, t) = \left(\frac{1}{2}\hat{p}^2 + \hat{V}(\vec{r})\right)\Psi(\vec{r}, t) \quad\Rightarrow\quad \hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left\{-\frac{1}{2 r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial}{\partial r} \Psi_{\ell}(r, t) \right) + \frac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t) - \frac{1}{r}\Psi_{\ell}(r, t)\right\}Y_{\ell,m}(\theta,\varphi).$$
+# The second step uses the fact that the spherical harmonics form an eigenbasis for the angular components.
+# At least for the static Schrödinger equation, this effectively leaves a one-dimensional problem, which can be solved for the ground state.
+# To reduce the matrix norm, the part with the first derivative can be eliminated here using the Lamé coefficients.
+# For this, we substitute $\Psi_{\ell}(r,t)=R_{\ell}(r,t)/r$.
+# The resulting boundary conditions at $r=0$ and $r=r_{\text{max}}$ are of Dirichlet type.
 #
-# The resulting 1D equation is $$\text{i}\frac{\partial}{\partial t} R_{\ell}(r, t) = \left\{-\frac{1}{2}\frac{\partial^2}{\partial r^2} R_{\ell}(r, t) + \frac{\ell(\ell+1)}{2r^2}R_{\ell}(r, t) - \frac{1}{r}R_{\ell}(r, t)\right\}.$$
+# The resulting 1D equation is
+# $$\text{i}\frac{\partial}{\partial t} R_{\ell}(r, t) = \left\{-\frac{1}{2}\frac{\partial^2}{\partial r^2} R_{\ell}(r, t) + \frac{\ell(\ell+1)}{2r^2}R_{\ell}(r, t) - \frac{1}{r}R_{\ell}(r, t)\right\}.$$
 #
 # To treat the problem numerically, we use the packages Numpy, Scipy, Matplotlib and our own functions defined in *classes_and_functions*.
 
@@ -19,7 +26,15 @@ from scipy.linalg import get_lapack_funcs
 from classes_and_functions import build_derivative_matrices
 
 # %% [markdown]
-# Now the static system is solved. We use a non-equidistant 1D grid whose spacing increases smoothly with the distance, $$r_i = \Delta r\,i + c\,i^2,\quad i=1,2,\dots$$ It is very fine close to the nucleus, where the wave function has a kink and the Coulomb potential diverges, and therefore needs fewer grid points in total. This is important for the weak high harmonics. The finite difference method is of first order, since we want to obtain a tridiagonal matrix. For the first derivative, we use the central difference $(R_{i+1}-R_{i-1})/(r_{i+1}-r_{i-1})$. Its matrix is antisymmetric with respect to the integration weights in *jac*, so the momentum operator is Hermitian and the norm is conserved. In addition, most of the wave function will move far away from the nucleus, which is why a large maximum distance is necessary (here 455 atomic units, i.e. 24 nm).
+# Now the static system is solved.
+# We use a non-equidistant 1D grid whose spacing increases smoothly with the distance,
+# $$r_i = \Delta r\,i + c\,i^2,\quad i=1,2,\dots$$
+# It is very fine close to the nucleus, where the wave function has a kink and the Coulomb potential diverges, and therefore needs fewer grid points in total.
+# This is important for the weak high harmonics.
+# The finite difference method is of first order, since we want to obtain a tridiagonal matrix.
+# For the first derivative, we use the central difference $(R_{i+1}-R_{i-1})/(r_{i+1}-r_{i-1})$.
+# Its matrix is antisymmetric with respect to the integration weights in *jac*, so the momentum operator is Hermitian and the norm is conserved.
+# In addition, most of the wave function will move far away from the nucleus, which is why a large maximum distance is necessary (here 455 atomic units, i.e. 24 nm).
 
 # %%
 nr = 1250  # number of grid points for the radial part
@@ -98,7 +113,13 @@ plt.xlim(0, 10)
 plt.show()
 
 # %% [markdown]
-# For the coupling to an external field that is linearly polarized in the z direction, the matrix elements of the dynamic Hamiltonian have to be determined in this basis. This requires the so-called cosine integrals, which are collected in the function Cll. The radial part stays in sparse matrix form. Since the excitation cannot change the magnetic quantum number, it is fixed to 0. A maximum lmax of the azimuthal quantum number is set and checked for convergence. For the iterative method, a maximum number of iterations is set. In addition, the following parameters are set:
+# For the coupling to an external field that is linearly polarized in the z direction, the matrix elements of the dynamic Hamiltonian have to be determined in this basis.
+# This requires the so-called cosine integrals, which are collected in the function Cll.
+# The radial part stays in sparse matrix form.
+# Since the excitation cannot change the magnetic quantum number, it is fixed to 0.
+# A maximum lmax of the azimuthal quantum number is set and checked for convergence.
+# For the iterative method, a maximum number of iterations is set.
+# In addition, the following parameters are set:
 # - central pulse frequency omega
 # - number of optical cycles Nopt
 # - amplitude of the electric field E_0
@@ -138,7 +159,9 @@ def Cll(l1: int, l2: int) -> float:
 
 
 # %% [markdown]
-# The pulse shape is known for the electric field, since it is defined by the envelope. In the velocity gauge, however, we need the magnetic vector potential, which in the Weyl gauge corresponds to the negative time integral of the electric field. This integral is calculated below using a quadrature.
+# The pulse shape is known for the electric field, since it is defined by the envelope.
+# In the velocity gauge, however, we need the magnetic vector potential, which in the Weyl gauge corresponds to the negative time integral of the electric field.
+# This integral is calculated below using a quadrature.
 
 # %%
 from classes_and_functions import venvelope
@@ -172,9 +195,15 @@ plt.legend()
 plt.show()
 
 # %% [markdown]
-# Due to the finite difference method with 3 points, the matrix representations of the diagonal (OD) and off-diagonal (OND) operators are tridiagonal. Since OD does not couple the angular momentum channels, all channels can be combined into a single large tridiagonal matrix. This matrix does not depend on time, so its LU decomposition is needed only once (LAPACK routine *gttrf*). The system of linear equations is then solved in each iteration with *gttrs* for all channels at the same time. For clarity, the off-diagonal operators are stored in a Python *dictionary* and also assembled into the block matrix OND_mat.
+# Due to the finite difference method with 3 points, the matrix representations of the diagonal (OD) and off-diagonal (OND) operators are tridiagonal.
+# Since OD does not couple the angular momentum channels, all channels can be combined into a single large tridiagonal matrix.
+# This matrix does not depend on time, so its LU decomposition is needed only once (LAPACK routine *gttrf*).
+# The system of linear equations is then solved in each iteration with *gttrs* for all channels at the same time.
+# For clarity, the off-diagonal operators are stored in a Python *dictionary* and also assembled into the block matrix OND_mat.
 #
-# The matrix elements of the momentum operator follow from $\hat{p}_z=\text{i}[\hat{H}_0,\hat{z}]$ $$\langle \ell|\hat{p}_z|\ell'\rangle = -\text{i}\,c_{\ell\ell'}\left(\frac{\partial}{\partial r} - \frac{\ell(\ell+1)-\ell'(\ell'+1)}{2r}\right),$$ where $c_{\ell\ell'}$ are the cosine integrals.
+# The matrix elements of the momentum operator follow from $\hat{p}_z=\text{i}[\hat{H}_0,\hat{z}]$
+# $$\langle \ell|\hat{p}_z|\ell'\rangle = -\text{i}\,c_{\ell\ell'}\left(\frac{\partial}{\partial r} - \frac{\ell(\ell+1)-\ell'(\ell'+1)}{2r}\right),$$
+# where $c_{\ell\ell'}$ are the cosine integrals.
 
 # %%
 OND = {}
@@ -212,7 +241,13 @@ def solve_OD(b: np.ndarray) -> np.ndarray:
 
 
 # %% [markdown]
-# Now the algorithm is implemented and the observables are calculated over time. In each time step, $$\left(1+\frac{\text{i}\Delta t}{2}\hat{H}\right)b_{k+1} = \left(1-\frac{\text{i}\Delta t}{2}\hat{H}\right)b_k = \varphi_k$$ is solved, with the vector potential evaluated in the middle of the time step. This conserves the norm up to rounding errors. Everything is kept functional, and *typing* is used for clarity. The cell took about 25 s to run on my computer.
+# Now the algorithm is implemented and the observables are calculated over time.
+# In each time step,
+# $$\left(1+\frac{\text{i}\Delta t}{2}\hat{H}\right)b_{k+1} = \left(1-\frac{\text{i}\Delta t}{2}\hat{H}\right)b_k = \varphi_k$$
+# is solved, with the vector potential evaluated in the middle of the time step.
+# This conserves the norm up to rounding errors.
+# Everything is kept functional, and *typing* is used for clarity.
+# The cell took about 25 s to run on my computer.
 
 # %%
 invrs2 = 1 / rs**2
@@ -395,9 +430,12 @@ plt.ylabel(r"dipole moment acceleration$\,$[a.$\,$u.]")
 plt.show()
 
 # %% [markdown]
-# Once the acceleration of the dipole moment is known, the spectrum of the emitted radiation can be calculated with a Fourier transform. Since the acceleration does not vanish exactly at the end of the pulse, it is first multiplied by a Hann window. Otherwise, the high harmonics would be hidden by spectral leakage.
+# Once the acceleration of the dipole moment is known, the spectrum of the emitted radiation can be calculated with a Fourier transform.
+# Since the acceleration does not vanish exactly at the end of the pulse, it is first multiplied by a Hann window.
+# Otherwise, the high harmonics would be hidden by spectral leakage.
 #
-# Caution: With the grid chosen here, the harmonics up to the 11th order are converged. The higher orders are too weak to be resolved reliably.
+# Caution: With the grid chosen here, the harmonics up to the 11th order are converged.
+# The higher orders are too weak to be resolved reliably.
 
 # %%
 fft_acc_dip = np.abs(np.fft.fft(acc_dip * np.hanning(nt))) ** 2  # Hann window against spectral leakage
@@ -420,7 +458,9 @@ plt.grid(which="minor", linewidth=1.5, axis="x")
 plt.show()
 
 # %% [markdown]
-# The calculations are neither in the regime dominated by multiphoton processes nor in that of tunnel ionization. This can be seen from the Keldysh parameter, which is neither much smaller nor much larger than 1. See the following code cell.
+# The calculations are neither in the regime dominated by multiphoton processes nor in that of tunnel ionization.
+# This can be seen from the Keldysh parameter, which is neither much smaller nor much larger than 1.
+# See the following code cell.
 
 # %%
 Up = E_0**2 / (4 * omega**2)  # ponderomotive energy
