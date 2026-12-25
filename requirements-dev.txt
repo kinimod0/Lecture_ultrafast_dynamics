@@ -1,6 +1,8 @@
 # Packages for the checks, in addition to those for the notebooks
 -r requirements.txt
+pre-commit==4.7.0
 pytest==9.2.0
+# ruff: same version as in .pre-commit-config.yaml
 ruff==0.17.8
 scipy-stubs==1.18.1.3
 ty==1.5.0

@@ -24,6 +24,14 @@ ruff check          # add --fix to correct most findings automatically
 ruff format         # formats the code
 ```
 
+To run ruff automatically before every commit, install the pre-commit hook once:
+
+```bash
+pre-commit install
+```
+
+If the hook corrects a file, the commit is stopped. Check the changes, add them with `git add` and commit again.
+
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
 
