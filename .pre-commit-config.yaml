@@ -1,0 +1,18 @@
+# Runs ruff on the changed files before every commit, installed with: pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: ruff check --fix --force-exclude
+        language: python
+        additional_dependencies: &ruff ["ruff==0.17.8"] # same version as in requirements-dev.txt
+        types_or: [python, jupyter]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --force-exclude
+        language: python
+        additional_dependencies: *ruff
+        types_or: [python, jupyter]
+        require_serial: true
