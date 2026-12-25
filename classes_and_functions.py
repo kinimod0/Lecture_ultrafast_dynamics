@@ -1,15 +1,19 @@
+"""Shared functions and classes for the numerical simulations in the notebooks."""
 import numpy as np
 import scipy.sparse as ssp
 from scipy.special import factorial
 
 def envelope(t, Tend):
-    """
+    """Calculate the sin^2 envelope function of the pulse.
+
     Can be done with np.piecewise as well.
-    Input: 
-        Time (real number): t
-        time at which the puls ends (real number >0): T
+
+    Args:
+        t (float): Time.
+        Tend (float): Time at which the pulse ends, has to be positive.
+
     Returns:
-        envelope function f(t) (real number)
+        float: Value of the envelope function f(t), which is 0 outside of the pulse.
     """
     assert(Tend > 0)
     if 0 <= t <= Tend: return np.sin(np.pi * t / Tend)**2
@@ -17,15 +21,31 @@ def envelope(t, Tend):
 venvelope = np.vectorize(envelope) # vectorize this function so it accepts numpy arrays
 
 def potential(x, V_0 = 1.82, alpha = 0.44, beta = 1.0):
-    """
-    Implementation of a soft-core potential. 1 / x doesn't work in 1D. Therefore, one has to adapt.
+    """Calculate a soft-core potential.
+
+    The Coulomb potential 1 / x doesn't work in 1D. Therefore, one has to adapt.
+
+    Args:
+        x (float): Position.
+        V_0 (float): Depth of the potential at x = 0.
+        alpha (float): Softening parameter.
+        beta (float): Scaling factor of the position.
+
+    Returns:
+        float: Value of the potential at x.
     """
     return -alpha * V_0 / np.sqrt((beta * x)**2 + alpha**2)
 vpotential = np.vectorize(potential) # vectorize this function so it accepts numpy arrays
 
 def coefficients_equi(derivative, order = 2):
-    """
-    Calculation of the finite difference coefficients for an uniform grid
+    """Calculate the finite difference coefficients for a uniform grid with spacing 1.
+
+    Args:
+        derivative (int): Order of the derivative.
+        order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
+
+    Returns:
+        numpy.ndarray: Coefficients of the 2 * order + 1 points.
     """
     mat = np.full((2 * order + 1, 2 * order + 1), 1, dtype = np.float64)
     vec = np.zeros((2 * order + 1,), dtype = np.float64)
@@ -36,8 +56,17 @@ def coefficients_equi(derivative, order = 2):
     return np.linalg.solve(mat, vec)
 
 def coeffs_from_difference_map(dxs, size, order):
-    """
-    Get the coefficients for the first and second derivative from a difference array
+    """Calculate the coefficients for the first and second derivative from a difference array.
+
+    Args:
+        dxs (numpy.ndarray): Differences between neighboring grid points including the points
+            outside of the boundaries, has the length size - 1 + 2 * order.
+        size (int): Number of grid points.
+        order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
+
+    Returns:
+        tuple[numpy.ndarray, numpy.ndarray]: Coefficients of the first and of the second derivative,
+            each of shape (size, 2 * order + 1).
     """
     first_deriv_coefficients = np.empty((size, 2 * order + 1), dtype = np.float64)
     second_deriv_coefficients = np.empty((size, 2 * order + 1), dtype = np.float64)
@@ -57,8 +86,17 @@ def coeffs_from_difference_map(dxs, size, order):
     return first_deriv_coefficients, second_deriv_coefficients
 
 def calculate_FDM_coefficients_DBC(xs, order = 2, return_dx = False):
-    """
-    Implementation of the finite difference method on a nonuniform grid for Dirichlet boundary condition.
+    """Calculate the finite difference coefficients on a nonuniform grid for Dirichlet boundary conditions.
+
+    Args:
+        xs (numpy.ndarray): Sorted grid points.
+        order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
+        return_dx (bool): Whether to return the grid differences as well.
+
+    Returns:
+        tuple[numpy.ndarray, ...]: Coefficients of the first and of the second derivative, each of
+            shape (size, 2 * order + 1). If return_dx is True, they are followed by the differences
+            between the grid points including the points outside of the boundaries.
     """
     assert(hasattr(xs, '__len__'))
     assert(isinstance(return_dx, bool))
@@ -75,8 +113,18 @@ def calculate_FDM_coefficients_DBC(xs, order = 2, return_dx = False):
     return first_deriv_coefficients, second_deriv_coefficients
 
 def calculate_FDM_coefficients_radial(rs, return_dx = False):
-    """
-    Implementation of the finite difference method on a nonuniform grid for radial grid of first order (results in tridiagonal matrix).
+    """Calculate the finite difference coefficients on a nonuniform radial grid.
+
+    The method is of first order, which results in tridiagonal matrices.
+
+    Args:
+        rs (numpy.ndarray): Sorted radial grid points.
+        return_dx (bool): Whether to return the grid differences as well.
+
+    Returns:
+        tuple[numpy.ndarray, ...]: Coefficients of the first and of the second derivative, each of
+            shape (size, 3). If return_dx is True, they are followed by the differences between the
+            grid points including the points outside of the boundaries.
     """
     assert(hasattr(rs, '__len__'))
     assert(isinstance(return_dx, bool))
@@ -92,8 +140,16 @@ def calculate_FDM_coefficients_radial(rs, return_dx = False):
     return first_deriv_coefficients, second_deriv_coefficients
 
 def build_jacobi_det_grid(dxs, size, order = 2):
-    """
-    Function to calculate the Jacobi determinant of the grid for the integration
+    """Calculate the Jacobi determinant of the grid for the integration.
+
+    Args:
+        dxs (numpy.ndarray): Differences between neighboring grid points including the points
+            outside of the boundaries, has the length size - 1 + 2 * order.
+        size (int): Number of grid points.
+        order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
+
+    Returns:
+        numpy.ndarray: Jacobi determinant at each grid point.
     """
     xs_shifted = np.cumsum(np.concatenate(([0], dxs)))
     offsets = range(2 * order + 1)
@@ -101,9 +157,30 @@ def build_jacobi_det_grid(dxs, size, order = 2):
     return jac
 
 def vector_to_sparse_mat(vec):
+    """Build a sparse diagonal matrix from a vector.
+
+    Args:
+        vec (numpy.ndarray): Diagonal elements.
+
+    Returns:
+        scipy.sparse.dia_matrix: Diagonal matrix.
+    """
     return ssp.diags(vec)
 
 def build_derivative_matrices(coeffs_table, size, order, neumann = False):
+    """Build the sparse matrix of a derivative from its finite difference coefficients.
+
+    Args:
+        coeffs_table (numpy.ndarray): Coefficients of shape (size, 2 * order + 1). The first row is
+            changed in place if neumann is True.
+        size (int): Number of grid points.
+        order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
+        neumann (bool): Whether to use a Neumann instead of a Dirichlet boundary condition at the
+            first grid point, only possible for order = 1.
+
+    Returns:
+        scipy.sparse.csr_matrix: Matrix of the derivative of shape (size, size).
+    """
     offsets = range(-order, order + 1)
     if neumann:
         assert(order == 1)
@@ -112,15 +189,28 @@ def build_derivative_matrices(coeffs_table, size, order, neumann = False):
 
 
 class Hamiltonian:
+    """Hamiltonian of a particle in a 1D potential, which can be coupled to a laser pulse.
+
+    Attributes:
+        xs (numpy.ndarray): Grid points.
+        size (int): Number of grid points.
+        pot_func (Callable): Function for the potential energy.
+        jac (numpy.ndarray): Jacobi determinant of the grid for the integration.
+        momentum (scipy.sparse.csr_matrix): Momentum operator.
+        kin_energy (scipy.sparse.csr_matrix): Kinetic energy.
+        H_0 (scipy.sparse.csr_matrix): Static Hamiltonian.
+        Tend (float): Time at which the pulse ends.
+        omega (float): Angular frequency of the pulse, None without a pulse.
+    """
     Tend = 1.0
     omega = None
     def __init__(self, xs, pot_func = vpotential, order = 2):
-        """
-        Input:
-            Grid points (numpy array of real numbers (sorted)): xs
-            Angular frequency of the pulse (real number): omega
-            Function for the envelope of the pulse (optional python function accepting time and end of pulse): envelope_func(t, Tend)
-            Order of the FDM algorithm (Integer number >0, 2*order+1 is the number of points used): order
+        """Build the static Hamiltonian on a grid.
+
+        Args:
+            xs (numpy.ndarray): Sorted grid points.
+            pot_func (Callable): Function for the potential energy, which accepts an array of positions.
+            order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
         """
         # check if xs has the len attribute and can thus be transformed to an array (doesn't work with dictionaries)
         assert(hasattr(xs, '__len__'))
@@ -138,8 +228,11 @@ class Hamiltonian:
         self._build_static_parts([coefficients1, coefficients2], order = order)
 
     def _build_static_parts(self, FDM_coefficients, order = 2):
-        """
-        Implementation of the kinetic energy and the time independent potential term
+        """Build the momentum operator, the kinetic energy and the static Hamiltonian.
+
+        Args:
+            FDM_coefficients (list[numpy.ndarray]): Coefficients of the first and of the second derivative.
+            order (int): Order of the finite difference method, 2 * order + 1 is the number of points used.
         """
         first_deriv = FDM_coefficients[0]
         second_deriv = FDM_coefficients[1]
@@ -151,15 +244,22 @@ class Hamiltonian:
         return
 
     def set_pulse_length(self, Tend):
-        """
-        Set the pulse length of the system
+        """Set the pulse length of the system.
+
+        Args:
+            Tend (float): Time at which the pulse ends.
         """
         self.Tend = Tend
         return
 
     def minimal_coupling_phi(self, E_0, omega, envelope_func = venvelope):
-        """
-        Couple an external electric field with a time envelope function to the static Hamiltonian
+        """Couple an external electric field with a time envelope function to the static Hamiltonian.
+
+        Args:
+            E_0 (float): Amplitude of the electric field.
+            omega (float): Angular frequency of the pulse.
+            envelope_func (Callable): Function for the envelope of the pulse, which accepts the time and
+                the end of the pulse.
         """
         self.minimal_coup_phi = ssp.diags(self.xs * E_0, dtype = np.float64).tocsr()
         self.omega = omega
@@ -167,8 +267,13 @@ class Hamiltonian:
         return
     
     def build_at_time(self, t):
-        """
-        Build the Hamiltonian at a certain time
+        """Build the Hamiltonian at a certain time.
+
+        Args:
+            t (float): Time.
+
+        Returns:
+            scipy.sparse.csr_matrix: Hamiltonian at time t.
         """
         if self.omega is not None:
             H = self.H_0 + self.minimal_coup_phi * np.cos(self.omega * t) * self.envelope_func(t, self.Tend)

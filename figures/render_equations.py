@@ -1,5 +1,5 @@
-"""
-Render the equations of the README as images, because the GitHub mobile app does not display LaTeX.
+"""Render the equations of the README as images, because the GitHub mobile app does not display LaTeX.
+
 Usage: python figures/render_equations.py
 """
 from pathlib import Path
@@ -34,8 +34,14 @@ line_height = 2.7 * fontsize # in points
 plt.rcParams["mathtext.fontset"] = "cm"
 
 def text_width(fig, text):
-    """
-    Width of a text in points.
+    """Calculate the width of a text.
+
+    Args:
+        fig (matplotlib.figure.Figure): Figure used for the measurement, it is not changed.
+        text (str): Text to measure.
+
+    Returns:
+        float: Width in points.
     """
     artist = fig.text(0, 0, text, fontsize = fontsize)
     width  = artist.get_window_extent().width * 72 / fig.dpi
