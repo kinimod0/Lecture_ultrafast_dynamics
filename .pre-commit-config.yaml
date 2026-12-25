@@ -7,12 +7,12 @@ repos:
         entry: ruff check --fix --force-exclude
         language: python
         additional_dependencies: &ruff ["ruff==0.17.8"] # same version as in requirements-dev.txt
-        types_or: [python, jupyter]
+        types: [python]
         require_serial: true
       - id: ruff-format
         name: ruff format
         entry: ruff format --force-exclude
         language: python
         additional_dependencies: *ruff
-        types_or: [python, jupyter]
+        types: [python]
         require_serial: true

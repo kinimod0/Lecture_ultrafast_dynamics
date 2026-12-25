@@ -74,7 +74,8 @@ docs/_build/
 # PyBuilder
 target/
 
-# Jupyter Notebook
+# Jupyter Notebook, the notebooks are created from the Python scripts with jupytext
+*.ipynb
 .ipynb_checkpoints
 
 # IPython

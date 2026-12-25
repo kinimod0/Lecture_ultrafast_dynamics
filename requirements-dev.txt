@@ -1,4 +1,4 @@
-# Packages for the checks, in addition to those for the notebooks
+# Packages for the checks, in addition to those for the scripts
 -r requirements.txt
 pre-commit==4.7.0
 pytest==9.2.0

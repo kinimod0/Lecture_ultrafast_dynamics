@@ -4,6 +4,8 @@ line-length = 120
 [lint]
 # in addition to the default rules: docstrings (D) and type hints (ANN)
 extend-select = ["D", "ANN"]
+# the lecture scripts start with a text cell instead of a module docstring
+ignore = ["D100"]
 
 [lint.pydocstyle]
 convention = "google"

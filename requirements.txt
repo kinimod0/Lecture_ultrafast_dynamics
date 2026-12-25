@@ -5,3 +5,4 @@ matplotlib==3.11.2
 ipython==9.19.1
 ipympl==0.10.0
 jupyterlab==4.7.0
+jupytext==1.19.8
