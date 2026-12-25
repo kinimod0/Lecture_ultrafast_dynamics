@@ -39,7 +39,7 @@ from classes_and_functions import build_derivative_matrices
 # $$r_i = \Delta r\,i + c\,i^2,\quad i=1,2,\dots$$
 # It is very fine close to the nucleus, where the wave function has a kink and the Coulomb potential diverges.
 # This is important for the weak high harmonics.
-# The maximum distance has to be large, because the electron can move far away from the nucleus (here 455 atomic units, i.e. 24 nm).
+# The maximum distance has to be large, because the electron can move far away from the nucleus (here 300 atomic units, i.e. 16 nm).
 #
 # The derivatives are calculated with 3 points, so that their matrices are tridiagonal.
 # Systems of linear equations with tridiagonal matrices can be solved very fast, which we will use for the time propagation.
@@ -51,7 +51,7 @@ from classes_and_functions import build_derivative_matrices
 # %%
 nr = 1250  # number of grid points for the radial part
 dr = 0.02  # step size of the radial grid close to the nucleus
-r_max = 455.0  # maximal distance from the nucleus
+r_max = 300.0  # maximal distance from the nucleus
 i_r = np.arange(1, nr + 1)
 rs = dr * i_r + (r_max - dr * nr) * (i_r / nr) ** 2  # radial grid with smoothly increasing spacing
 
@@ -149,9 +149,9 @@ plt.show()
 # Only the channels $\ell = 0, \dots, \text{lmax}-1$ are included.
 
 # %%
-lmax = 6  # max azimuthal quantum number
+lmax = 8  # max azimuthal quantum number
 N_iter_max = 50  # max number of iterations
-nt = 10001  # number of time steps
+nt = 5001  # number of time steps
 omega = 1.0  # central pulse frequency
 Nopt = 15  # number of optical cycles
 E_0 = np.sqrt(2 * 3.5e20 / (8.854e-12 * 3e8)) / 5.142207e11  # electric field strength for an intensity of 3.5e20 W/m^2
@@ -283,7 +283,7 @@ def solve_OD(b: np.ndarray) -> np.ndarray:
 # The second term contains only frequencies close to $\omega$ and does not contribute to the higher harmonics.
 # We therefore calculate only $\langle\cos\theta/r^2\rangle$.
 #
-# The cell needs about 20 s.
+# The cell needs about 15 s.
 # At the end, it prints the occupation of the ground state and of the channels.
 
 # %%
@@ -548,7 +548,7 @@ plt.show()
 # The Keldysh parameter is 1, but it does not help here: it distinguishes between tunneling and the absorption of many photons, which only makes sense for $\omega \ll I_{\text{p}}$.
 # For the plateau, we need a smaller frequency, see exercise 3.
 #
-# Caution: With the grid chosen here, the harmonics up to the 11th order are converged.
+# Caution: With the parameters chosen here, the intensities of the harmonics up to the 11th order have an error of about 0.2 % or less.
 # The higher orders are too weak to be resolved reliably.
 
 # %% [markdown]
@@ -559,12 +559,16 @@ plt.show()
 #    How far off is it for the pulse above?
 # 2. **Two photons:** use omega = 0.3 with E_0 = 0.02 and E_0 = 0.04.
 #    Which channel does the electron end up in, and how does the ionization probability depend on E_0?
-# 3. **Plateau:** use omega = 0.08, E_0 = 0.07, Nopt = 4, lmax = 12 and nt = 5001.
+# 3. **Plateau:** use omega = 0.08, E_0 = 0.07, Nopt = 4 and lmax = 12.
 #    Calculate the cutoff before you run the script.
 #    Compare the spectrum and the occupation of the channels with the results above.
 # 4. **Convergence:** repeat exercise 3 with lmax = 4, 6 and 8.
 #    How can you see from the occupation of the channels whether lmax is large enough?
-# 5. **Iterations:** count the iterations in *time_step*.
+# 5. **Richardson extrapolation:** the error is proportional to $\Delta t^2$ and to the square of the grid spacing.
+#    Run exercise 3 a second time with half as many points in time and space (nt = 2501, nr = 625, dr = 0.04), and save *acc_dip* of both runs.
+#    How can you combine both results at the same times, so that the leading errors cancel?
+#    How much does the spectrum change, and what would the same precision cost with a finer grid?
+# 6. **Iterations:** count the iterations in *time_step*.
 #    How does their number depend on the time step and on the field strength?
 #    Explain this with the geometric series.
-# 6. **Matrix elements:** derive the matrix elements of $\hat{p}_z$ from the commutator.
+# 7. **Matrix elements:** derive the matrix elements of $\hat{p}_z$ from the commutator.
