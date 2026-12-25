@@ -33,15 +33,15 @@ line_height = 2.7 * fontsize # in points
 
 plt.rcParams["mathtext.fontset"] = "cm"
 
-def text_width(fig, text):
+def text_width(fig: plt.Figure, text: str) -> float:
     """Calculate the width of a text.
 
     Args:
-        fig (matplotlib.figure.Figure): Figure used for the measurement, it is not changed.
-        text (str): Text to measure.
+        fig: Figure used for the measurement, it is not changed.
+        text: Text to measure.
 
     Returns:
-        float: Width in points.
+        Width in points.
     """
     artist = fig.text(0, 0, text, fontsize = fontsize)
     width  = artist.get_window_extent().width * 72 / fig.dpi
