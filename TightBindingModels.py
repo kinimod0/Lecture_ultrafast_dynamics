@@ -18,6 +18,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import scipy.linalg as la
 
+plt.rcParams["axes.axisbelow"] = True  # draw the grid behind the data
+
 # %% [markdown]
 # # Example 1: One-band model (D=1)
 # The simplest crystal is a ring of $L$ sites with a single orbital $|R\rangle$ each and hopping between nearest neighbors,
@@ -93,6 +95,7 @@ fig, ax = plt.subplots(figsize=(8, 6))
 indx = np.arange(0, L, step=1)
 ax.scatter(indx, eps_r, marker="o", facecolor="none", edgecolor="blue", s=80, label="Real space")
 ax.scatter(indx, eps_k[indx_eig], marker="s", facecolor="none", edgecolor="red", s=80, label="Reciprocal space")
+ax.grid()
 ax.set_xlabel("# eigenvalue")
 ax.set_ylabel("energy")
 ax.legend(loc="best", frameon=False, fontsize=16)
@@ -119,6 +122,8 @@ ax[2].scatter(ks_32 / np.pi, epsk_32, c="purple")
 ax[0].set_xlim(-1, 1)
 ax[1].set_xlim(-1, 1)
 ax[2].set_xlim(-1, 1)
+for a in ax:
+    a.grid()
 ax[0].set_xlabel(r"$k / \pi$")
 ax[1].set_xlabel(r"$k / \pi$")
 ax[2].set_xlabel(r"$k / \pi$")
@@ -199,6 +204,8 @@ ax[2].scatter(ks_64 / np.pi, epsk_64[:, 1], c="purple")
 ax[0].set_xlim(-1, 1)
 ax[1].set_xlim(-1, 1)
 ax[2].set_xlim(-1, 1)
+for a in ax:
+    a.grid()
 ax[0].set_xlabel(r"$k / \pi$")
 ax[1].set_xlabel(r"$k / \pi$")
 ax[2].set_xlabel(r"$k / \pi$")
@@ -379,6 +386,7 @@ fig, ax = plt.subplots(figsize=(8, 6))
 
 ax.plot(xk, eps_l)
 ax.plot(xk, eps_u)
+ax.grid()
 ax.axvline(x=-1.0 / 3.0, c="k", lw=1, ls="--")
 ax.axvline(x=0.0, c="k", lw=1, ls="--")
 ax.axvline(x=1.0 / 3.0, c="k", lw=1, ls="--")
@@ -435,6 +443,7 @@ ax[1].plot(q, -np.sqrt(3) / 2 * np.abs(q), "k--")
 ax[1].set_xlabel(r"$q_x \, [1/a]$")
 ax[1].set_ylabel("energy")
 ax[1].set_title("Bands close to K")
+ax[1].grid()
 ax[1].legend()
 plt.show()
 
