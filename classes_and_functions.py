@@ -5,6 +5,7 @@ import numpy as np
 import scipy.sparse as ssp
 from scipy.special import factorial
 
+
 def envelope(t: float, Tend: float) -> float:
     """Calculate the sin^2 envelope function of the pulse.
 
@@ -205,7 +206,6 @@ class Hamiltonian:
         self.kin_energy = -0.5 * ssp.diags([second_deriv[max(order - i, 0):, i] for i in range(2 * order + 1)], offsets = offsets, shape = (self.size, self.size), dtype = np.float64).tocsr()
         pot_energy = ssp.diags(self.pot_func(self.xs), dtype = np.float64)
         self.H_0 = (self.kin_energy + pot_energy).tocsr()
-        return
 
     def set_pulse_length(self, Tend: float) -> None:
         """Set the pulse length of the system.
@@ -214,7 +214,6 @@ class Hamiltonian:
             Tend: Time at which the pulse ends.
         """
         self.Tend = Tend
-        return
 
     def minimal_coupling_phi(self, E_0: float, omega: float, envelope_func: Callable = venvelope) -> None:
         """Couple an external electric field with a time envelope function to the static Hamiltonian.
@@ -228,7 +227,6 @@ class Hamiltonian:
         self.minimal_coup_phi = ssp.diags(self.xs * E_0, dtype = np.float64).tocsr()
         self.omega = omega
         self.envelope_func = envelope_func
-        return
     
     def build_at_time(self, t: float) -> ssp.csr_matrix:
         """Build the Hamiltonian at a certain time.
