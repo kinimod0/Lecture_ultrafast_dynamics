@@ -91,6 +91,14 @@ def test_two_level_exact_solution(two_level: dict[str, Any]) -> None:
     np.testing.assert_allclose(*derivatives, atol=1e-5)
 
 
+def test_two_level_magnetization(two_level: dict[str, Any]) -> None:
+    """The magnetization is (omega_0 - omega) / (2 Omega), and the susceptibility is its derivative."""
+    detuning = two_level["omega_0s"][1:-1] - two_level["omega"]
+    rabi = np.sqrt(detuning**2 + two_level["B_0"] ** 2)
+    np.testing.assert_allclose(two_level["mag_z"], detuning / (2 * rabi), atol=1e-3)
+    np.testing.assert_allclose(two_level["chi_zz"], two_level["B_0"] ** 2 / (2 * rabi**3), atol=1e-2)
+
+
 def test_hhg_norm(hhg: dict[str, Any]) -> None:
     """The norm of the 1D atom is conserved up to the error of the grid."""
     norm = (np.abs(hhg["psi_t"]) ** 2).dot(hhg["ham"].jac)
