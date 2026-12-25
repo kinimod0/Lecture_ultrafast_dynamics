@@ -1,0 +1,6 @@
+# Commits that git blame ignores, since they only change the layout of the code.
+# GitHub uses this file automatically, locally it needs:
+# git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the code with ruff
+68645a13bbf27712f5e6f945ade26dc9281bb67e
