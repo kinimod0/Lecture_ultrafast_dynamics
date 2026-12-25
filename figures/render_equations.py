@@ -11,7 +11,8 @@ import matplotlib.pyplot as plt
 equations = {
     "eq_hydrogen": [
         r"$\hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left(-\dfrac{1}{2 r^2}\dfrac{\partial}{\partial r}\left(r^2 \dfrac{\partial}{\partial r} \Psi_{\ell}(r, t) \right)\right.$",
-        r"$\left. +\, \dfrac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t) - \dfrac{1}{r}\Psi_{\ell}(r, t)\right) Y_{\ell,m}(\theta,\varphi)$",
+        r"$+\, \dfrac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t)$",
+        r"$\left. -\dfrac{1}{r}\Psi_{\ell}(r, t)\right) Y_{\ell,m}(\theta,\varphi)$",
     ],
     "eq_hhg": [r"$\hat{H} = \dfrac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \,\cos(\omega t)$"],
     "eq_two_level": [r"$\hat{H}=\dfrac{\omega_0}{2} \hat{\sigma}_z + \dfrac{B_0}{2} ( \hat{\sigma}_x \,\cos(\omega t) + \hat{\sigma}_y \,\sin(\omega t))$"],
@@ -21,10 +22,36 @@ equations = {
     ],
 }
 
+# The following lines of these equations start behind the opening bracket of the first line.
+# Its position is the width of the first expression without the width of the second one.
+indents = {
+    "eq_hydrogen": (r"$\hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left(\dfrac{1}{2 r^2}\right.$", r"$\dfrac{1}{2 r^2}$"),
+}
+
+fontsize = 14
+line_height = 2.7 * fontsize # in points
+
 plt.rcParams["mathtext.fontset"] = "cm"
+
+def text_width(fig, text):
+    """
+    Width of a text in points.
+    """
+    artist = fig.text(0, 0, text, fontsize = fontsize)
+    width  = artist.get_window_extent().width * 72 / fig.dpi
+    artist.remove()
+    return width
+
 for name, lines in equations.items():
     fig = plt.figure()
-    fig.text(0, 0, "\n".join(lines), fontsize = 14, linespacing = 2.0, ha = "left", ma = "right" if name == "eq_hydrogen" else "left")
+    indent = 0
+    if name in indents:
+        indent = text_width(fig, indents[name][0]) - text_width(fig, indents[name][1])
+    for i, line in enumerate(lines):
+        # from points to fractions of the figure
+        x = (indent if i > 0 else 0) / (72 * fig.get_figwidth())
+        y = -i * line_height / (72 * fig.get_figheight())
+        fig.text(x, y, line, fontsize = fontsize)
     # white background, so that the equations are readable in dark mode as well
     fig.savefig(Path(__file__).parent / (name + ".png"), dpi = 300, facecolor = "white", bbox_inches = "tight", pad_inches = 0.1)
     plt.close(fig)
