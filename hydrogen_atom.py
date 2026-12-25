@@ -1,19 +1,27 @@
 # %% [markdown]
-# ### High harmonic generation: hydrogen atom
-# In this notebook, we look at high harmonic generation for a hydrogen atom.
-# The method for the time propagation is the *Multiphoton-Matrix-Iterative-Method* from the lecture (following https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125).
-# In atomic units, the stationary Hamiltonian is
-# $$\hat{H}_0 \Psi(\vec{r}, t) = \left(\frac{1}{2}\hat{p}^2 + \hat{V}(\vec{r})\right)\Psi(\vec{r}, t) \quad\Rightarrow\quad \hat{H}_0\Psi_{\ell}(r, t)Y_{\ell,m}(\theta,\varphi) = \left\{-\frac{1}{2 r^2}\frac{\partial}{\partial r}\left(r^2 \frac{\partial}{\partial r} \Psi_{\ell}(r, t) \right) + \frac{\ell(\ell+1)}{2r^2}\Psi_{\ell}(r, t) - \frac{1}{r}\Psi_{\ell}(r, t)\right\}Y_{\ell,m}(\theta,\varphi).$$
-# The second step uses the fact that the spherical harmonics form an eigenbasis for the angular components.
-# At least for the static Schrödinger equation, this effectively leaves a one-dimensional problem, which can be solved for the ground state.
-# To reduce the matrix norm, the part with the first derivative can be eliminated here using the Lamé coefficients.
-# For this, we substitute $\Psi_{\ell}(r,t)=R_{\ell}(r,t)/r$.
-# The resulting boundary conditions at $r=0$ and $r=r_{\text{max}}$ are of Dirichlet type.
+# # High harmonic generation: hydrogen atom
+# We now replace the artificial atom from *high_harmonic_generation.py* by a real one, the hydrogen atom in three dimensions.
+# A grid in three dimensions would need far too many points.
+# Instead, we use the spherical symmetry of the atom, which reduces the problem to a few coupled one-dimensional equations.
 #
-# The resulting 1D equation is
-# $$\text{i}\frac{\partial}{\partial t} R_{\ell}(r, t) = \left\{-\frac{1}{2}\frac{\partial^2}{\partial r^2} R_{\ell}(r, t) + \frac{\ell(\ell+1)}{2r^2}R_{\ell}(r, t) - \frac{1}{r}R_{\ell}(r, t)\right\}.$$
+# In this script, you will
+# - expand the wave function in spherical harmonics and derive the equations for its radial parts,
+# - solve them with the *Multiphoton-Matrix-Iterative-Method* from the lecture (following https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125),
+# - see what happens to the electron if a single photon is enough to ionize the atom.
 #
-# To treat the problem numerically, we use the packages Numpy, Scipy, Matplotlib and our own functions defined in *classes_and_functions*.
+# We use atomic units, $\hbar = m_{\text{e}} = e = 4\pi\varepsilon_0 = 1$, so the ground state has the energy $-1/2$.
+# The laser is linearly polarized in the $z$ direction, and we use the dipole approximation.
+#
+# ### Radial equation
+# Without the laser, the Hamiltonian is $\hat{H}_0 = \hat{p}^2/2 - 1/r$.
+# We expand the wave function in spherical harmonics and split off a factor $1/r$,
+# $$\Psi(\vec{r}, t) = \sum_{\ell} \frac{R_{\ell}(r, t)}{r}\, Y_{\ell,0}(\theta,\varphi).$$
+# The spherical harmonics are eigenfunctions of the angular part of the kinetic energy.
+# The factor $1/r$ removes the first derivative from the radial part, and each $R_{\ell}$ obeys a one-dimensional Schrödinger equation,
+# $$\text{i}\frac{\partial}{\partial t} R_{\ell}(r, t) = \left\{-\frac{1}{2}\frac{\partial^2}{\partial r^2} + \frac{\ell(\ell+1)}{2r^2} - \frac{1}{r}\right\}R_{\ell}(r, t).$$
+# The boundary conditions are $R_{\ell} = 0$ at $r=0$ and at the end of the grid.
+#
+# Only $m = 0$ is needed: the ground state has $m = 0$, and a field in the $z$ direction does not change $m$, since the system stays symmetric under rotations around the $z$ axis.
 
 # %%
 # %matplotlib widget
@@ -26,20 +34,24 @@ from scipy.linalg import get_lapack_funcs
 from classes_and_functions import build_derivative_matrices
 
 # %% [markdown]
-# Now the static system is solved.
-# We use a non-equidistant 1D grid whose spacing increases smoothly with the distance,
+# ### Grid and ground state
+# The spacing of the grid increases smoothly with the distance,
 # $$r_i = \Delta r\,i + c\,i^2,\quad i=1,2,\dots$$
-# It is very fine close to the nucleus, where the wave function has a kink and the Coulomb potential diverges, and therefore needs fewer grid points in total.
+# It is very fine close to the nucleus, where the wave function has a kink and the Coulomb potential diverges.
 # This is important for the weak high harmonics.
-# The finite difference method is of first order, since we want to obtain a tridiagonal matrix.
+# The maximum distance has to be large, because the electron can move far away from the nucleus (here 300 atomic units, i.e. 16 nm).
+#
+# The derivatives are calculated with 3 points, so that their matrices are tridiagonal.
+# Systems of linear equations with tridiagonal matrices can be solved very fast, which we will use for the time propagation.
 # For the first derivative, we use the central difference $(R_{i+1}-R_{i-1})/(r_{i+1}-r_{i-1})$.
 # Its matrix is antisymmetric with respect to the integration weights in *jac*, so the momentum operator is Hermitian and the norm is conserved.
-# In addition, most of the wave function will move far away from the nucleus, which is why a large maximum distance is necessary (here 455 atomic units, i.e. 24 nm).
+#
+# The next cell calculates the first 10 states with $\ell = 0$ and compares them with the exact solution.
 
 # %%
 nr = 1250  # number of grid points for the radial part
 dr = 0.02  # step size of the radial grid close to the nucleus
-r_max = 455.0  # maximal distance from the nucleus
+r_max = 300.0  # maximal distance from the nucleus
 i_r = np.arange(1, nr + 1)
 rs = dr * i_r + (r_max - dr * nr) * (i_r / nr) ** 2  # radial grid with smoothly increasing spacing
 
@@ -61,7 +73,6 @@ jac = build_jacobi_det_grid(drs, nr, order=1)
 first_deriv = ssp.diags([-0.5 / jac[1:], 0.5 / jac[:-1]], offsets=[-1, 1]).tocsr()
 
 # plot grid points and jacobian to get some idea about the grid
-# print(rs[-1])
 # plt.figure()
 # plt.plot(rs)
 # plt.show()
@@ -105,38 +116,51 @@ print(
 print(f"Maximal distance from the center of the atom {rs[-1]} atomic units.")
 # Plot the ground state of the channel l=0
 plt.figure()
-plt.plot(rs, np.abs(evecs[:, 0] / rs) ** 2)
+plt.plot(rs, np.abs(evecs[:, 0] / rs) ** 2, label="numerical")
+plt.plot(rs, 4 * np.exp(-2 * rs), "k--", label="exact")
 plt.xlabel(r"r [a.$\,$u.]")
-plt.ylabel(r"probability density [arb.$\,$u.]")
+plt.ylabel(r"$|\Psi_0(r)|^2$ [a.$\,$u.]")
 plt.title("Ground state")
 plt.xlim(0, 10)
+plt.grid()
+plt.legend()
 plt.show()
 
 # %% [markdown]
-# For the coupling to an external field that is linearly polarized in the z direction, the matrix elements of the dynamic Hamiltonian have to be determined in this basis.
-# This requires the so-called cosine integrals, which are collected in the function Cll.
-# The radial part stays in sparse matrix form.
-# Since the excitation cannot change the magnetic quantum number, it is fixed to 0.
-# A maximum lmax of the azimuthal quantum number is set and checked for convergence.
-# For the iterative method, a maximum number of iterations is set.
-# In addition, the following parameters are set:
-# - central pulse frequency omega
-# - number of optical cycles Nopt
-# - amplitude of the electric field E_0
-# - number of time steps nt
+# ### Coupling to the laser
+# In the velocity gauge, the laser enters through the vector potential $A(t)$ with $E(t) = -\dot{A}(t)$,
+# $$\hat{H}(t) = \frac{1}{2}\left(\hat{\vec{p}} + A(t)\,\vec{e}_z\right)^2 - \frac{1}{r} = \hat{H}_0 + A(t)\,\hat{p}_z + \frac{A(t)^2}{2}.$$
+# The last term depends only on time.
+# It changes only the global phase of the wave function, so we can drop it.
+#
+# The spectrum does not depend on the gauge, but the numerical effort does.
+# In the length gauge, which we used for the 1D atom, the wave function of a free electron contains the additional phase factor $\mathrm{e}^{\mathrm{i}A(t)z}$.
+# Far away from the nucleus, this factor changes quickly with the angle, and many more values of $\ell$ would be needed.
+#
+# The operator $\hat{p}_z$ couples different $\ell$.
+# We obtain its matrix elements from the commutator $\hat{p}_z=\text{i}[\hat{H}_0,\hat{z}]$ with $z = r\cos\theta$,
+# $$\langle \ell|\hat{p}_z|\ell'\rangle = -\text{i}\,c_{\ell\ell'}\left(\frac{\partial}{\partial r} - \frac{\ell(\ell+1)-\ell'(\ell'+1)}{2r}\right).$$
+# Here, $c_{\ell\ell'} = \langle Y_{\ell,0}|\cos\theta|Y_{\ell',0}\rangle$ are the cosine integrals, which are calculated by the function Cll.
+# They vanish unless $\ell' = \ell \pm 1$: a photon changes the angular momentum by one, the selection rule for dipole transitions.
+#
+# The next cell sets the parameters.
+# The frequency $\omega = 1$ (27.2 eV) corresponds to a wavelength of 46 nm.
+# The field strength is about 1, which is as strong as the field of the proton at the Bohr radius.
+# Only the channels $\ell = 0, \dots, \text{lmax}-1$ are included.
 
 # %%
-lmax = 6  # max azimuthal quantum number
+lmax = 8  # max azimuthal quantum number
 N_iter_max = 50  # max number of iterations
-nt = 10001  # number of time steps
+nt = 5001  # number of time steps
 omega = 1.0  # central pulse frequency
 Nopt = 15  # number of optical cycles
-E_0 = np.sqrt(2 * 3.5e20 / (8.854e-12 * 3e8)) / 5.142207e11  # electric field strength
+E_0 = np.sqrt(2 * 3.5e20 / (8.854e-12 * 3e8)) / 5.142207e11  # electric field strength for an intensity of 3.5e20 W/m^2
 
 t_end = Nopt * 2 * np.pi / omega  # pulse end time
 ts = np.linspace(0, t_end, nt)  # times of evaluation and propagation
 dt = ts[1] - ts[0]  # time step
-print(dt)
+print("Time step:", dt)
+print("Electric field strength:", E_0)
 
 
 # cosine matrix elements
@@ -159,9 +183,9 @@ def Cll(l1: int, l2: int) -> float:
 
 
 # %% [markdown]
-# The pulse shape is known for the electric field, since it is defined by the envelope.
-# In the velocity gauge, however, we need the magnetic vector potential, which in the Weyl gauge corresponds to the negative time integral of the electric field.
-# This integral is calculated below using a quadrature.
+# ### Pulse
+# The electric field is defined by its envelope, $E(t) = E_0 \sin^2(\pi t/T_{\text{end}}) \cos(\omega t)$.
+# The vector potential is its negative integral, $A(t) = -\int_0^t E(t')\,\mathrm{d}t'$, which we calculate with a Gauss-Legendre quadrature.
 
 # %%
 from classes_and_functions import venvelope
@@ -192,18 +216,29 @@ plt.xlabel(r"time [a.$\,$u.]")
 plt.ylabel(r"vector potential/electric field [a.$\,$u.]")
 plt.title("Magnetic vector potential and electric field over time")
 plt.legend()
+plt.grid()
 plt.show()
 
 # %% [markdown]
-# Due to the finite difference method with 3 points, the matrix representations of the diagonal (OD) and off-diagonal (OND) operators are tridiagonal.
-# Since OD does not couple the angular momentum channels, all channels can be combined into a single large tridiagonal matrix.
-# This matrix does not depend on time, so its LU decomposition is needed only once (LAPACK routine *gttrf*).
-# The system of linear equations is then solved in each iteration with *gttrs* for all channels at the same time.
-# For clarity, the off-diagonal operators are stored in a Python *dictionary* and also assembled into the block matrix OND_mat.
+# ### Time propagation
+# As for the 1D atom, we use the Crank-Nicolson method.
+# In each time step, we have to solve
+# $$\left(1+\frac{\text{i}\Delta t}{2}\hat{H}\right)b_{k+1} = \left(1-\frac{\text{i}\Delta t}{2}\hat{H}\right)b_k = \varphi_k,$$
+# where the vector $b_k$ contains the values of all $R_{\ell}$ on the grid, and $\hat{H}$ is evaluated in the middle of the time step.
+# The laser couples the channels, so this matrix is no longer tridiagonal, and it changes with time.
 #
-# The matrix elements of the momentum operator follow from $\hat{p}_z=\text{i}[\hat{H}_0,\hat{z}]$
-# $$\langle \ell|\hat{p}_z|\ell'\rangle = -\text{i}\,c_{\ell\ell'}\left(\frac{\partial}{\partial r} - \frac{\ell(\ell+1)-\ell'(\ell'+1)}{2r}\right),$$
-# where $c_{\ell\ell'}$ are the cosine integrals.
+# The idea of the method is to split the matrix into two parts,
+# $$1+\frac{\text{i}\Delta t}{2}\hat{H} = \underbrace{1+\frac{\text{i}\Delta t}{2}\hat{H}_0}_{\text{OD}} + A(t)\,\underbrace{\frac{\text{i}\Delta t}{2}\hat{p}_z}_{\text{OND}}.$$
+# OD does not couple the channels and does not depend on time, so its LU decomposition is needed only once.
+# We move the other part to the right side of the equation and solve it iteratively,
+# $$\text{OD}\,\beta_0 = \varphi_k,\qquad \text{OD}\,\beta_{n} = -A(t)\,\text{OND}\,\beta_{n-1},\qquad b_{k+1} = \sum_n \beta_n.$$
+# This is a geometric series of matrices.
+# It converges fast if the time step is short, because each term contains one more factor of $\Delta t$.
+# Each iteration also contains one more factor $A(t)\,\hat{p}_z$, which stands for the absorption or emission of one more photon.
+# This gives the method its name.
+#
+# The next cell builds the matrices.
+# All channels are combined into one large tridiagonal matrix OD_mat, which is decomposed with the LAPACK routine *gttrf* and used in *gttrs*.
 
 # %%
 OND = {}
@@ -241,13 +276,15 @@ def solve_OD(b: np.ndarray) -> np.ndarray:
 
 
 # %% [markdown]
-# Now the algorithm is implemented and the observables are calculated over time.
-# In each time step,
-# $$\left(1+\frac{\text{i}\Delta t}{2}\hat{H}\right)b_{k+1} = \left(1-\frac{\text{i}\Delta t}{2}\hat{H}\right)b_k = \varphi_k$$
-# is solved, with the vector potential evaluated in the middle of the time step.
-# This conserves the norm up to rounding errors.
-# Everything is kept functional, and *typing* is used for clarity.
-# The cell took about 25 s to run on my computer.
+# The next cell contains the iteration and calculates the observables at each time step.
+# We need the acceleration of the electron for the spectrum.
+# According to Ehrenfest's theorem, it is given by the force of the nucleus and the force of the laser,
+# $$\frac{\mathrm{d}^2}{\mathrm{d}t^2}\langle z\rangle = -\left\langle\frac{\cos\theta}{r^2}\right\rangle - E(t).$$
+# The second term contains only frequencies close to $\omega$ and does not contribute to the higher harmonics.
+# We therefore calculate only $\langle\cos\theta/r^2\rangle$.
+#
+# The cell needs about 15 s.
+# At the end, it prints the occupation of the ground state and of the channels.
 
 # %%
 invrs2 = 1 / rs**2
@@ -342,7 +379,7 @@ def time_step(i_t: int, bk: np.ndarray) -> np.ndarray:
     return bknew
 
 
-def run_sim(bk: np.ndarray, Rr_t: np.ndarray, dip: np.ndarray, acc_dip: np.ndarray) -> None:
+def run_sim(bk: np.ndarray, Rr_t: np.ndarray, dip: np.ndarray, acc_dip: np.ndarray) -> np.ndarray:
     """Run the simulation and override the observables.
 
     Args:
@@ -350,6 +387,9 @@ def run_sim(bk: np.ndarray, Rr_t: np.ndarray, dip: np.ndarray, acc_dip: np.ndarr
         Rr_t: Radial probability density over time of shape (nt, nr), gets overwritten.
         dip: Dipole moment over time of shape (nt,), gets overwritten.
         acc_dip: Acceleration of the dipole moment over time of shape (nt,), gets overwritten.
+
+    Returns:
+        Basis coefficients at the end of the pulse of shape (lmax, nr).
     """
     bk[:] = 0.0
     bk[0] = evecs[:, 0]  # start in the ground state
@@ -365,17 +405,29 @@ def run_sim(bk: np.ndarray, Rr_t: np.ndarray, dip: np.ndarray, acc_dip: np.ndarr
         acc_dip[i_t] = calculate_acceleration_dipole_moment(bk)
         dip[i_t] = calculate_dipole_moment(bk)
         Rr_t[i_t] = calculate_prob_density(bk)
+    return bk
 
 
 bk = np.empty((lmax, nr), dtype=np.complex128)
 acc_dip = np.empty((nt,), dtype=np.complex128)
 dip = np.empty((nt,), dtype=np.complex128)
 Rr_t = np.empty((nt, nr), dtype=np.float64)
-run_sim(bk, Rr_t, dip, acc_dip)
+bk = run_sim(bk, Rr_t, dip, acc_dip)
 print("Norm at the end of the pulse (should be 1):", jac.dot(Rr_t[-1]))
+print("Occupation of the ground state:", np.abs((jac * evecs[:, 0].conj()).dot(bk[0])) ** 2)
+print("Occupation of the channels l = 0, 1, ...:", (np.abs(bk) ** 2).dot(jac))
 
 # %% [markdown]
-# Below, the radial probability density is shown in an animation and the observables are plotted.
+# ### Ionization
+# The occupations show that the pulse ionizes the atom almost completely: less than 1 % is left in the ground state.
+# About 91 % of the electron is in the channel $\ell = 1$, so it has absorbed one photon.
+#
+# This is the photoelectric effect.
+# The photon energy $\omega = 1$ is larger than the ionization energy $I_{\text{p}} = 1/2$, so a single photon is enough.
+# The electron leaves the atom with the kinetic energy $\omega - I_{\text{p}} = 1/2$, which corresponds to a velocity of 1.
+#
+# The animation shows the radial probability density $\sum_{\ell}|R_{\ell}(r, t)|^2$ close to the nucleus.
+# The second plot shows it at the end of the pulse up to larger distances, where you can see the electron moving away.
 
 # %%
 from matplotlib import animation
@@ -385,7 +437,7 @@ fig, ax = plt.subplots()
 (line,) = ax.plot(rs, Rr_t[0])
 plt.xlim(rs[0], 30)
 plt.xlabel(r"r$\,$[a.$\,$u.]")
-plt.ylabel(r"radial probability density$\,$[arb.$\,$u.]")
+plt.ylabel(r"radial probability density$\,$[a.$\,$u.]")
 plt.grid()
 
 
@@ -416,26 +468,51 @@ ani = animation.FuncAnimation(fig, animate, frames=nt, init_func=init, interval=
 
 plt.show()
 
+# plot of the radial probability density at the end of the pulse
+plt.figure()
+plt.plot(rs, Rr_t[-1])
+plt.title("End of the pulse")
+plt.xlabel(r"r$\,$[a.$\,$u.]")
+plt.ylabel(r"radial probability density$\,$[a.$\,$u.]")
+plt.xlim(0, 200)
+plt.grid()
+plt.show()
+
+# %% [markdown]
+# ### Dipole moment and acceleration
+# The dipole moment is plotted as the mean position $\langle z\rangle$ of the electron, without the sign of its charge.
+# The second plot shows $\langle\cos\theta/r^2\rangle$.
+# It becomes small in the second half of the pulse, although the field is still strong: the electron is far away and hardly feels the nucleus any more.
+
 # %%
 plt.figure()
 plt.plot(ts, dip.real)
 plt.xlabel(r"time$\,$[a.$\,$u.]")
 plt.ylabel(r"dipole moment$\,$[a.$\,$u.]")
+plt.grid()
 plt.show()
 
 plt.figure()
 plt.plot(ts, acc_dip.real)
 plt.xlabel(r"time$\,$[a.$\,$u.]")
 plt.ylabel(r"dipole moment acceleration$\,$[a.$\,$u.]")
+plt.grid()
 plt.show()
 
 # %% [markdown]
-# Once the acceleration of the dipole moment is known, the spectrum of the emitted radiation can be calculated with a Fourier transform.
-# Since the acceleration does not vanish exactly at the end of the pulse, it is first multiplied by a Hann window.
-# Otherwise, the high harmonics would be hidden by spectral leakage.
-#
-# Caution: With the grid chosen here, the harmonics up to the 11th order are converged.
-# The higher orders are too weak to be resolved reliably.
+# ### Spectrum
+# Before we look at the spectrum, we calculate the Keldysh parameter and the cutoff $I_{\text{p}} + 3.17\,U_{\text{p}}$ of the three-step model, as for the 1D atom.
+
+# %%
+Up = E_0**2 / (4 * omega**2)  # ponderomotive energy
+Ip = -evals[0]  # ionization energy
+cutoff = (3.17 * Up + Ip) / omega  # in units of the laser frequency
+print("Keldysh parameter:", np.sqrt(Ip / (2 * Up)))
+print("Cutoff:", cutoff)
+
+# %% [markdown]
+# The spectrum is the squared Fourier transform of the acceleration.
+# As for the 1D atom, we first multiply it by a Hann window, since it does not vanish exactly at the end of the pulse.
 
 # %%
 fft_acc_dip = np.abs(np.fft.fft(acc_dip * np.hanning(nt))) ** 2  # Hann window against spectral leakage
@@ -444,27 +521,54 @@ sort_freq = np.argsort(freq)
 omegas = 2 * np.pi * freq[sort_freq]
 fft_acc_dip = fft_acc_dip[sort_freq]
 
-# plot of the high harmonic spectrum
+# plot of the high harmonic spectrum up to a bit more than the cutoff
+orders = omegas / omega
+order_max = max(12, 1.5 * cutoff)
+shown = (orders > 0) & (orders < order_max)
+
 fig, ax = plt.subplots()
-plt.title("High harmonic spectrum")
-plt.plot(np.real(omegas / omega), fft_acc_dip)
-ax.set_yscale("log")
+ax.set_title("High harmonic spectrum")
+ax.semilogy(orders[shown], fft_acc_dip[shown])
+ax.axvline(cutoff, c="k", ls="--", label="cutoff")
 ax.set_xlabel(r"freq$\,$[$\omega$]")
-ax.set_ylabel(r"intensity$\,$[arb.$\,$u.]")
-plt.xlim(0, 12)
-minor_ticks = np.arange(1, 12, 2)
-ax.set_xticks(minor_ticks, minor=True)
-plt.grid(which="minor", linewidth=1.5, axis="x")
+ax.set_ylabel(r"intensity$\,$[arb. u.]")
+ax.set_xlim(0, order_max)
+ax.set_xticks(np.arange(1, order_max, 2))
+ax.grid()
+ax.legend()
 plt.show()
 
 # %% [markdown]
-# The calculations are neither in the regime dominated by multiphoton processes nor in that of tunnel ionization.
-# This can be seen from the Keldysh parameter, which is neither much smaller nor much larger than 1.
-# See the following code cell.
+# Again, only odd harmonics appear.
+# Each photon changes $\ell$ by one and therefore the parity of the state.
+# Emitting one photon and returning to the same state is only possible after absorbing an odd number of photons.
+#
+# There is no plateau.
+# The intensity drops by at least three orders of magnitude from one harmonic to the next, and the cutoff is even below the 3rd order.
+# The Keldysh parameter is 1, but it does not help here: it distinguishes between tunneling and the absorption of many photons, which only makes sense for $\omega \ll I_{\text{p}}$.
+# For the plateau, we need a smaller frequency, see exercise 3.
+#
+# Caution: With the parameters chosen here, the intensities of the harmonics up to the 11th order have an error of about 0.2 % or less.
+# The higher orders are too weak to be resolved reliably.
 
-# %%
-Up = E_0**2 / (4 * omega**2)  # ponderomotive energy
-Ip = -evals[0]  # ionisation energy
-keldysh = np.sqrt(Ip / (2 * Up))
-print("Keldysh parameter:", keldysh)
-print("Cutoff:", (3.17 * Up + Ip) / omega)
+# %% [markdown]
+# **Exercises**
+# 1. **Fermi's golden rule:** for a weak field with $\omega = 1$, the exact ionization rate of hydrogen is $\Gamma = 0.181\,E_0^2$.
+#    Show that the ionization probability after the pulse is $P = 1 - \exp\left(-\frac{3}{8}\Gamma T_{\text{end}}\right)$, where the factor 3/8 comes from the envelope.
+#    Compare it with the simulation for E_0 = 0.05 and E_0 = 0.1.
+#    How far off is it for the pulse above?
+# 2. **Two photons:** use omega = 0.3 with E_0 = 0.02 and E_0 = 0.04.
+#    Which channel does the electron end up in, and how does the ionization probability depend on E_0?
+# 3. **Plateau:** use omega = 0.08, E_0 = 0.07, Nopt = 4 and lmax = 12.
+#    Calculate the cutoff before you run the script.
+#    Compare the spectrum and the occupation of the channels with the results above.
+# 4. **Convergence:** repeat exercise 3 with lmax = 4, 6 and 8.
+#    How can you see from the occupation of the channels whether lmax is large enough?
+# 5. **Richardson extrapolation:** the error is proportional to $\Delta t^2$ and to the square of the grid spacing.
+#    Run exercise 3 a second time with half as many points in time and space (nt = 2501, nr = 625, dr = 0.04), and save *acc_dip* of both runs.
+#    How can you combine both results at the same times, so that the leading errors cancel?
+#    How much does the spectrum change, and what would the same precision cost with a finer grid?
+# 6. **Iterations:** count the iterations in *time_step*.
+#    How does their number depend on the time step and on the field strength?
+#    Explain this with the geometric series.
+# 7. **Matrix elements:** derive the matrix elements of $\hat{p}_z$ from the commutator.
