@@ -14,13 +14,14 @@ jupyter lab
 ```
 
 ## Tests
-On every pull request, GitHub runs all notebooks, compares their results with exact solutions, checks the types and looks for common mistakes with ruff. The same checks can be run locally in about a minute:
+On every pull request, GitHub runs all notebooks, compares their results with exact solutions, checks the types and looks for common mistakes and unformatted code with ruff. The same checks can be run locally in about a minute:
 
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
 ty check
 ruff check          # add --fix to correct most findings automatically
+ruff format         # formats the code
 ```
 
 # Hydrogen atom
