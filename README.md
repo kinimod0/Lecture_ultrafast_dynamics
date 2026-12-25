@@ -1,5 +1,5 @@
 # __Lecture: Ultrafast dynamics__
-Jupyter notebooks for the lecture using numerical concepts for propagtion of physical systems in time and calculation of eigenenergiesm and other expectation values.
+Jupyter notebooks for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
 
 ## Installation
 The notebooks are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -59,3 +59,8 @@ Calculations of various expectation values like magnetization and susceptibility
 # Tight-Binding models
 Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
 Calculation of the band structure for the corresponding Hamiltonians and plotting of the lattices in real and reciprocal space.
+
+<p align = "center">
+<img src='figures/graphene_lattice.png' width = 500 alt = "Lattice of graphene in real and in reciprocal space">
+<img src='figures/graphene_bands.png' width = 300 alt = "Band structure of graphene along the path M' K' Γ K M">
+</p>

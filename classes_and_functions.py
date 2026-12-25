@@ -114,33 +114,6 @@ def calculate_FDM_coefficients_DBC(xs: np.ndarray, order: int = 2, return_dx: bo
         return first_deriv_coefficients, second_deriv_coefficients, total_dxs
     return first_deriv_coefficients, second_deriv_coefficients
 
-def calculate_FDM_coefficients_radial(rs: np.ndarray, return_dx: bool = False) -> tuple[np.ndarray, ...]:
-    """Calculate the finite difference coefficients on a nonuniform radial grid.
-
-    The method is of first order, which results in tridiagonal matrices.
-
-    Args:
-        rs: Sorted radial grid points.
-        return_dx: Whether to return the grid differences as well.
-
-    Returns:
-        Coefficients of the first and of the second derivative, each of
-        shape (size, 3). If return_dx is True, they are followed by the differences between the
-        grid points including the points outside of the boundaries.
-    """
-    assert(hasattr(rs, '__len__'))
-    assert(isinstance(return_dx, bool))
-    size = len(rs)
-    order = 1
-    drs = np.diff(rs)
-    total_drs = np.concatenate(([2 * rs[0]], drs, [drs[-1]]))
-    
-    first_deriv_coefficients, second_deriv_coefficients = coeffs_from_difference_map(total_drs, size, order)
-    
-    if return_dx:
-        return first_deriv_coefficients, second_deriv_coefficients, total_drs
-    return first_deriv_coefficients, second_deriv_coefficients
-
 def build_jacobi_det_grid(dxs: np.ndarray, size: int, order: int = 2) -> np.ndarray:
     """Calculate the Jacobi determinant of the grid for the integration.
 
@@ -157,17 +130,6 @@ def build_jacobi_det_grid(dxs: np.ndarray, size: int, order: int = 2) -> np.ndar
     offsets = range(2 * order + 1)
     jac = ssp.diags(coefficients_equi(1, order = order), offsets = offsets, shape = (size, size + 2 * order), dtype = np.float64).dot(xs_shifted)
     return jac
-
-def vector_to_sparse_mat(vec: np.ndarray) -> ssp.dia_matrix:
-    """Build a sparse diagonal matrix from a vector.
-
-    Args:
-        vec: Diagonal elements.
-
-    Returns:
-        Diagonal matrix.
-    """
-    return ssp.diags(vec)
 
 def build_derivative_matrices(coeffs_table: np.ndarray, size: int, order: int, neumann: bool = False) -> ssp.csr_matrix:
     """Build the sparse matrix of a derivative from its finite difference coefficients.
