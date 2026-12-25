@@ -1,8 +1,8 @@
 # __Lecture: Ultrafast dynamics__
-Jupyter notebooks for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
+Python scripts for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
 
 ## Installation
-The notebooks are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
+The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
 
 ```bash
 git clone https://github.com/kinimod0/Lecture_ultrafast_dynamics.git
@@ -10,11 +10,22 @@ cd Lecture_ultrafast_dynamics
 python -m venv .venv
 source .venv/bin/activate    # on Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-jupyter lab
 ```
 
+## Usage
+Each topic is a Python script that is divided into text and code cells with `# %%`. It can be run directly, for example with `python hydrogen_atom.py`, or cell by cell in editors such as VS Code.
+
+To work with a Jupyter notebook instead, convert the script with [jupytext](https://jupytext.readthedocs.io/):
+
+```bash
+jupytext --to ipynb --set-kernel python3 hydrogen_atom.py
+jupyter lab hydrogen_atom.ipynb
+```
+
+JupyterLab can also open the scripts as notebooks without converting them: right-click on the file and select *Open With* → *Notebook*.
+
 ## Tests
-On every pull request, GitHub runs all notebooks, compares their results with exact solutions, checks the types and looks for common mistakes and unformatted code with ruff. The same checks can be run locally in about a minute:
+On every pull request, GitHub runs all scripts, compares their results with exact solutions, checks the types and looks for common mistakes and unformatted code with ruff. The same checks can be run locally in about a minute:
 
 ```bash
 pip install -r requirements-dev.txt

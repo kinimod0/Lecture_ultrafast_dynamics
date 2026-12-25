@@ -1,4 +1,4 @@
-"""Shared functions and classes for the numerical simulations in the notebooks."""
+"""Shared functions and classes for the numerical simulations in the scripts."""
 
 from collections.abc import Callable
 

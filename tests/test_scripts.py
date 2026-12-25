@@ -1,64 +1,60 @@
-"""Run all notebooks and compare their results with exact solutions and conservation laws."""
+"""Run all lecture scripts and compare their results with exact solutions and conservation laws."""
 
+import runpy
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-import nbformat
+import matplotlib
 import numpy as np
 import pytest
-from IPython.terminal.interactiveshell import TerminalInteractiveShell
 
 ROOT = Path(__file__).parents[1]
 
 
-def run_notebook(name: str) -> dict[str, Any]:
-    """Run all code cells of a notebook, an error in a cell is raised.
+def run_script(name: str) -> dict[str, Any]:
+    """Run a script, an error in it is raised.
 
     Args:
-        name: Name of the notebook without the file extension.
+        name: Name of the script without the file extension.
 
     Returns:
-        All variables of the notebook after the last cell.
+        All variables of the script after it has finished.
     """
-    shell = TerminalInteractiveShell(simple_prompt=True)
-    for cell in nbformat.read(ROOT / f"{name}.ipynb", as_version=4).cells:
-        if cell.cell_type == "code":
-            shell.run_cell(cell.source).raise_error()
-    return shell.user_ns
+    return runpy.run_path(str(ROOT / f"{name}.py"))
 
 
 @pytest.fixture(scope="module", autouse=True)
-def notebook_directory() -> Iterator[None]:
-    """Run the notebooks in their directory, so that they find classes_and_functions."""
+def script_environment() -> Iterator[None]:
+    """Let the scripts find classes_and_functions and plot without opening windows."""
+    matplotlib.use("agg")
     with pytest.MonkeyPatch.context() as patch:
-        patch.chdir(ROOT)
         patch.syspath_prepend(ROOT)
         yield
 
 
 @pytest.fixture(scope="module")
 def tight_binding() -> dict[str, Any]:
-    """Run the tight-binding notebook once for all of its tests."""
-    return run_notebook("TightBindingModels")
+    """Run the tight-binding script once for all of its tests."""
+    return run_script("TightBindingModels")
 
 
 @pytest.fixture(scope="module")
 def two_level() -> dict[str, Any]:
-    """Run the two-level notebook once for all of its tests."""
-    return run_notebook("two_level_system")
+    """Run the two-level script once for all of its tests."""
+    return run_script("two_level_system")
 
 
 @pytest.fixture(scope="module")
 def hhg() -> dict[str, Any]:
-    """Run the notebook of the 1D atom once for all of its tests."""
-    return run_notebook("high_harmonic_generation")
+    """Run the script of the 1D atom once for all of its tests."""
+    return run_script("high_harmonic_generation")
 
 
 @pytest.fixture(scope="module")
 def hydrogen() -> dict[str, Any]:
-    """Run the hydrogen notebook once for all of its tests."""
-    return run_notebook("hydrogen_atom")
+    """Run the hydrogen script once for all of its tests."""
+    return run_script("hydrogen_atom")
 
 
 def test_one_band_model(tight_binding: dict[str, Any]) -> None:
