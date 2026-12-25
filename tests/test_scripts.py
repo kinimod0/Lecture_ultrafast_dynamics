@@ -106,6 +106,22 @@ def test_hhg_times(hhg: dict[str, Any]) -> None:
     np.testing.assert_allclose(hhg["psi_t"][2], psi, atol=1e-12)
 
 
+def test_hhg_pade_order(hhg: dict[str, Any]) -> None:
+    """The error of CFM4_Pade decreases with the 4th power of the time step."""
+    length = 40.0  # from the start of the pulse, since a sudden switch-on of the field would reduce the order
+
+    def propagate(steps: int) -> np.ndarray:
+        """Propagate the ground state from the start of the pulse."""
+        psi = hhg["psi0"]
+        for i_t in range(steps):
+            psi = hhg["CFM4_Pade"](i_t * length / steps, length / steps, psi)
+        return psi
+
+    reference = propagate(800)
+    errors = [np.sqrt((np.abs(propagate(n) - reference) ** 2).dot(hhg["ham"].jac)) for n in (200, 400)]
+    np.testing.assert_allclose(np.log2(errors[0] / errors[1]), 4, atol=0.3)
+
+
 def test_hydrogen_energies(hydrogen: dict[str, Any]) -> None:
     """The energies of the s states are -1 / (2 n^2)."""
     exact = -0.5 / np.arange(1, 11) ** 2
