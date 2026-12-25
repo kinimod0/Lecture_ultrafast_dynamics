@@ -1,0 +1,9 @@
+target-version = "py313"
+line-length = 120
+
+[lint]
+# in addition to the default rules: docstrings (D) and type hints (ANN)
+extend-select = ["D", "ANN"]
+
+[lint.pydocstyle]
+convention = "google"
