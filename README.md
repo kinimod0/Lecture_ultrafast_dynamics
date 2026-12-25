@@ -55,31 +55,14 @@ pre-commit install
 
 If the hook corrects a file, the commit is stopped. Check the changes, add them with `git add` and commit again.
 
-# Hydrogen atom
-Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
+# Tight-Binding models
+Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
+Calculation of the band structure for the corresponding Hamiltonians and plotting of the lattices in real and reciprocal space.
 
 <p align = "center">
-<img src='figures/eq_hydrogen.png' width = 405 alt = "Hamiltonian of the hydrogen atom in spherical coordinates: radial kinetic energy, centrifugal term and Coulomb potential">
+<img src='figures/graphene_lattice.png' width = 500 alt = "Lattice of graphene in real and in reciprocal space">
+<img src='figures/graphene_bands.png' width = 300 alt = "Band structure of graphene along the path M' K' Γ K M">
 </p>
-
-<p align = "center">
-<img src='figures/Hydrogen_Pulse.png' width = 400>
-<img src='figures/Hydrogen_HHG.png' width = 400>
-</p>
-
-# High harmonic generation (HHG)
-Artificial one-dimensional atom of the form 
-
-<p align = "center">
-<img src='figures/eq_hhg.png' width = 290 alt = "H = p²/2 + V(x) + E₀ x f(t) cos(ωt)">
-</p>
-
-where *f*(*t*) is the envelope function of a sin² laser pulse. We choose Dirichlet boundary conditions, i.e. *ψ* = 0 at both ends of the grid.
-
-<p align = "center">
-<img src='figures/HHG.png' width = 400>
-</p>
-
 
 # Two-level system
 Generic two-level system subjected to an external classical field is described via the Hamiltonian
@@ -98,11 +81,27 @@ The magnetization and the susceptibility are derivatives of the quasienergy *ε*
 <img src='figures/eq_susceptibility.png' width = 158 alt = "Magnetization M = -∂ε/∂ω₀ and susceptibility χ = -∂²ε/∂ω₀²">
 </p>
 
-# Tight-Binding models
-Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
-Calculation of the band structure for the corresponding Hamiltonians and plotting of the lattices in real and reciprocal space.
+# High harmonic generation (HHG)
+Artificial one-dimensional atom of the form 
 
 <p align = "center">
-<img src='figures/graphene_lattice.png' width = 500 alt = "Lattice of graphene in real and in reciprocal space">
-<img src='figures/graphene_bands.png' width = 300 alt = "Band structure of graphene along the path M' K' Γ K M">
+<img src='figures/eq_hhg.png' width = 290 alt = "H = p²/2 + V(x) + E₀ x f(t) cos(ωt)">
+</p>
+
+where *f*(*t*) is the envelope function of a sin² laser pulse. We choose Dirichlet boundary conditions, i.e. *ψ* = 0 at both ends of the grid.
+
+<p align = "center">
+<img src='figures/HHG.png' width = 400>
+</p>
+
+# Hydrogen atom
+Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
+
+<p align = "center">
+<img src='figures/eq_hydrogen.png' width = 405 alt = "Hamiltonian of the hydrogen atom in spherical coordinates: radial kinetic energy, centrifugal term and Coulomb potential">
+</p>
+
+<p align = "center">
+<img src='figures/Hydrogen_Pulse.png' width = 400>
+<img src='figures/Hydrogen_HHG.png' width = 400>
 </p>
