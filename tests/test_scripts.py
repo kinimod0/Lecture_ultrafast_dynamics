@@ -52,6 +52,12 @@ def hubbard() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
+def pump_probe() -> dict[str, Any]:
+    """Run the pump-probe script once for all of its tests."""
+    return run_script("pump_probe")
+
+
+@pytest.fixture(scope="module")
 def hhg() -> dict[str, Any]:
     """Run the script of the 1D atom once for all of its tests."""
     return run_script("high_harmonic_generation")
@@ -126,6 +132,30 @@ def test_hubbard_laser(hubbard: dict[str, Any]) -> None:
     np.testing.assert_allclose(hubbard["J_driven"][:, 0], (np.sqrt(U**2 + 16) - U) / 2, atol=1e-10)
     np.testing.assert_allclose(hubbard["J_driven"][0], hubbard["J_driven_sw"][0], atol=0.02)
     assert hubbard["J_driven"][0].min() < -0.15
+
+
+def test_pump_probe_trace(pump_probe: dict[str, Any]) -> None:
+    """The occupations of the density matrix always add up to 1 and are never negative."""
+    occupations = pump_probe["rhos_T2"][:, :, [0, 3]]
+    np.testing.assert_allclose(occupations.sum(axis=-1), 1, atol=1e-12)
+    assert occupations.real.min() > -1e-12
+
+
+def test_pump_probe_steady_state(pump_probe: dict[str, Any]) -> None:
+    """The Liouvillian does not change the exact steady state on resonance."""
+    T1, T2 = pump_probe["T1"], pump_probe["T2"]
+    for rabi in pump_probe["rabis"]:
+        rho_ee = 0.5 * rabi**2 * T1 * T2 / (1 + rabi**2 * T1 * T2)
+        rho_ge = -1j * rho_ee / (rabi * T1)  # the absorption balances the relaxation
+        steady = np.array([1 - rho_ee, -rho_ge, rho_ge, rho_ee])
+        liouvillian = pump_probe["L_0"] + rabi * pump_probe["L_re"]
+        np.testing.assert_allclose(liouvillian @ steady, 0, atol=1e-15)
+
+
+def test_pump_probe_times(pump_probe: dict[str, Any]) -> None:
+    """The simulated experiments measure the relaxation and dephasing times of the model."""
+    np.testing.assert_allclose(pump_probe["T1_fit"], pump_probe["T1"], rtol=1e-4)
+    np.testing.assert_allclose(pump_probe["T2_fit"], pump_probe["T2"], rtol=1e-4)
 
 
 def test_hhg_norm(hhg: dict[str, Any]) -> None:

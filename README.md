@@ -9,10 +9,11 @@ The scripts are written for master's students in theoretical physics. We recomme
 | 1. [Tight-binding models](TightBindingModels.py) | Band structures in real and in reciprocal space, band gaps and the Dirac points of graphene | a few seconds |
 | 2. [Two-level system](two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
 | 3. [Hubbard dimer](hubbard_dimer.py) | Schrieffer-Wolff transformation, exchange interaction and its control with a laser | a few seconds |
-| 4. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
-| 5. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 4. [Pump-probe spectroscopy](pump_probe.py) | Density matrix and Lindblad equation, relaxation and dephasing and how to measure them | a few seconds |
+| 5. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
+| 6. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -93,6 +94,19 @@ The Schrieffer-Wolff transformation gives the exchange interaction *J* between t
 
 <p align = "center">
 <img src='figures/hubbard_dimer.png' width = 400 alt = "Exchange interaction as a function of the laser amplitude, exact and with the Schrieffer-Wolff transformation">
+</p>
+
+# Pump-probe spectroscopy
+A two-level system in contact with its environment is described with a density matrix and the Lindblad equation:
+
+<p align = "center">
+<img src='figures/eq_lindblad.png' width = 346 alt = "dρ/dt = -i[H, ρ] + Σj (Lj ρ Lj† - ½ {Lj† Lj, ρ})">
+</p>
+
+Two laser pulses with a variable delay *τ* measure the relaxation time *T*₁ and the dephasing time *T*₂.
+
+<p align = "center">
+<img src='figures/pump_probe.png' width = 400 alt = "Pump-probe signal as a function of the delay, it decays like the occupation of the excited state">
 </p>
 
 # High harmonic generation (HHG)
