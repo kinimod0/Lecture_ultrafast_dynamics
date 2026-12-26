@@ -8,10 +8,11 @@ The scripts are written for master's students in theoretical physics. We recomme
 |---|---|---|
 | 1. [Tight-binding models](TightBindingModels.py) | Band structures in real and in reciprocal space, band gaps and the Dirac points of graphene | a few seconds |
 | 2. [Two-level system](two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
-| 3. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
-| 4. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 3. [Hubbard dimer](hubbard_dimer.py) | Schrieffer-Wolff transformation, exchange interaction and its control with a laser | a few seconds |
+| 4. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
+| 5. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The hydrogen atom builds on the one-dimensional atom, and the two-level system uses the analogy to Bloch's theorem. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -79,6 +80,19 @@ The magnetization and the susceptibility are derivatives of the quasienergy *ε*
 
 <p align = "center">
 <img src='figures/eq_susceptibility.png' width = 158 alt = "Magnetization M = -∂ε/∂ω₀ and susceptibility χ = -∂²ε/∂ω₀²">
+</p>
+
+# Hubbard dimer
+Two electrons on two sites with the Coulomb repulsion *U*, in units of the hopping amplitude:
+
+<p align = "center">
+<img src='figures/eq_hubbard.png' width = 346 alt = "H = -Σσ (c†1σ c2σ + c†2σ c1σ) + U Σi ni↑ ni↓">
+</p>
+
+The Schrieffer-Wolff transformation gives the exchange interaction *J* between the spins. A laser with the amplitude *A* and the frequency *ω* changes it and can even reverse its sign.
+
+<p align = "center">
+<img src='figures/hubbard_dimer.png' width = 400 alt = "Exchange interaction as a function of the laser amplitude, exact and with the Schrieffer-Wolff transformation">
 </p>
 
 # High harmonic generation (HHG)

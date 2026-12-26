@@ -46,6 +46,12 @@ def two_level() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
+def hubbard() -> dict[str, Any]:
+    """Run the Hubbard dimer script once for all of its tests."""
+    return run_script("hubbard_dimer")
+
+
+@pytest.fixture(scope="module")
 def hhg() -> dict[str, Any]:
     """Run the script of the 1D atom once for all of its tests."""
     return run_script("high_harmonic_generation")
@@ -97,6 +103,29 @@ def test_two_level_magnetization(two_level: dict[str, Any]) -> None:
     rabi = np.sqrt(detuning**2 + two_level["B_0"] ** 2)
     np.testing.assert_allclose(two_level["mag_z"], detuning / (2 * rabi), atol=1e-3)
     np.testing.assert_allclose(two_level["chi_zz"], two_level["B_0"] ** 2 / (2 * rabi**3), atol=1e-2)
+
+
+def test_hubbard_exact_energies(hubbard: dict[str, Any]) -> None:
+    """The energies are 0 for the triplet, U for one doubly occupied state and (U -+ sqrt(U^2 + 16)) / 2."""
+    U = hubbard["Us"]
+    root = np.sqrt(U**2 + 16)
+    exact = np.sort(np.stack(((U - root) / 2, 0 * U, U, (U + root) / 2), axis=1), axis=1)
+    np.testing.assert_allclose(hubbard["energies"], exact, atol=1e-12)
+
+
+def test_hubbard_schrieffer_wolff(hubbard: dict[str, Any]) -> None:
+    """The effective Hamiltonian is the Heisenberg model with J = 4 / U."""
+    J = 4 / hubbard["U"]
+    np.testing.assert_allclose(hubbard["H_eff"][2:, 2:], J / 2 * np.array([[-1, 1], [1, -1]]), atol=1e-12)
+    np.testing.assert_allclose(hubbard["H_eff"][:2, 2:], 0, atol=1e-12)
+
+
+def test_hubbard_laser(hubbard: dict[str, Any]) -> None:
+    """Without a laser, J is exact, and a laser with a frequency above U reverses its sign."""
+    U = hubbard["U"]
+    np.testing.assert_allclose(hubbard["J_driven"][:, 0], (np.sqrt(U**2 + 16) - U) / 2, atol=1e-10)
+    np.testing.assert_allclose(hubbard["J_driven"][0], hubbard["J_driven_sw"][0], atol=0.02)
+    assert hubbard["J_driven"][0].min() < -0.15
 
 
 def test_hhg_norm(hhg: dict[str, Any]) -> None:

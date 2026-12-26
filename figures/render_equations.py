@@ -18,6 +18,9 @@ equations = {
         r"$\left. -\dfrac{1}{r}\Psi_{\ell}(r, t)\right) Y_{\ell,m}(\theta,\varphi)$",
     ],
     "eq_hhg": [r"$\hat{H} = \dfrac{1}{2}\hat{p}^2 + \hat{V}(\hat{x}) + E_0 \hat{x} f(t) \,\cos(\omega t)$"],
+    "eq_hubbard": [
+        r"$\hat{H} = -\sum_{\sigma}(\hat{c}^{\dagger}_{1\sigma}\hat{c}_{2\sigma} + \hat{c}^{\dagger}_{2\sigma}\hat{c}_{1\sigma}) + U\sum_{i}\hat{n}_{i\uparrow}\hat{n}_{i\downarrow}$"
+    ],
     "eq_two_level": [
         r"$\hat{H}=\dfrac{\omega_0}{2} \hat{\sigma}_z + \dfrac{B_0}{2} ( \hat{\sigma}_x \,\cos(\omega t) + \hat{\sigma}_y \,\sin(\omega t))$"
     ],
