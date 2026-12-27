@@ -10,10 +10,11 @@ The scripts are written for master's students in theoretical physics. We recomme
 | 2. [Two-level system](two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
 | 3. [Hubbard dimer](hubbard_dimer.py) | Schrieffer-Wolff transformation, exchange interaction and its control with a laser | a few seconds |
 | 4. [Pump-probe spectroscopy](pump_probe.py) | Density matrix and Lindblad equation, relaxation and dephasing and how to measure them | a few seconds |
-| 5. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
-| 6. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 5. [Graphene in circularly polarized light](floquet_graphene.py) | Floquet bands, Berry curvature and Chern number, edge states of a topological insulator | a few seconds |
+| 6. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
+| 7. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -107,6 +108,19 @@ Two laser pulses with a variable delay *τ* measure the relaxation time *T*₁ a
 
 <p align = "center">
 <img src='figures/pump_probe.png' width = 400 alt = "Pump-probe signal as a function of the delay, it decays like the occupation of the excited state">
+</p>
+
+# Graphene in circularly polarized light
+The vector potential ***A***(*t*) of the light changes the phases of the three hoppings between neighboring atoms:
+
+<p align = "center">
+<img src='figures/eq_floquet_graphene.png' width = 210 alt = "g(k, t) = Σj exp(i (k + A(t)) · dj)">
+</p>
+
+This opens a gap at the Dirac points. In contrast to an ordinary gap, it has a nonzero Chern number, and a ribbon of graphene has conducting states at its edges.
+
+<p align = "center">
+<img src='figures/floquet_graphene.png' width = 700 alt = "Bands of a graphene ribbon without light and with light, where the edge states cross the gap">
 </p>
 
 # High harmonic generation (HHG)
