@@ -58,6 +58,12 @@ def pump_probe() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
+def floquet_graphene() -> dict[str, Any]:
+    """Run the script about graphene in circularly polarized light once for all of its tests."""
+    return run_script("floquet_graphene")
+
+
+@pytest.fixture(scope="module")
 def hhg() -> dict[str, Any]:
     """Run the script of the 1D atom once for all of its tests."""
     return run_script("high_harmonic_generation")
@@ -156,6 +162,39 @@ def test_pump_probe_times(pump_probe: dict[str, Any]) -> None:
     """The simulated experiments measure the relaxation and dephasing times of the model."""
     np.testing.assert_allclose(pump_probe["T1_fit"], pump_probe["T1"], rtol=1e-4)
     np.testing.assert_allclose(pump_probe["T2_fit"], pump_probe["T2"], rtol=1e-4)
+
+
+def test_floquet_graphene_gap(floquet_graphene: dict[str, Any]) -> None:
+    """The gap at K agrees with the exact solution of the two-level system for weak light."""
+    As, omega = floquet_graphene["As"], floquet_graphene["omega"]
+    weak = (As > 0) & (As < 0.35)
+    exact = np.sqrt(omega**2 + 3 * As[weak] ** 2) - omega
+    assert weak.sum() == 3
+    np.testing.assert_allclose(floquet_graphene["gaps"][weak], exact, rtol=0.015)
+    np.testing.assert_allclose(floquet_graphene["gaps"][0], 0, atol=1e-12)
+
+
+def test_floquet_graphene_chern_numbers(floquet_graphene: dict[str, Any]) -> None:
+    """Only the gap opened by the light is topological, and the sign follows the direction of the rotation."""
+    np.testing.assert_allclose(floquet_graphene["chern_BN"], 0, atol=1e-10)
+    np.testing.assert_allclose(floquet_graphene["chern_light"], -1, atol=1e-10)
+
+    def reversed_light(t: float) -> np.ndarray:
+        """Calculate the Hamiltonian for the opposite direction of the rotation."""
+        hoppings = floquet_graphene["peierls_phases"](-t, floquet_graphene["A0"], floquet_graphene["omega"])
+        return floquet_graphene["graphene_hamiltonian"](floquet_graphene["k_grid"], hoppings)
+
+    _, states = floquet_graphene["floquet"](reversed_light, floquet_graphene["omega"])
+    chern = floquet_graphene["berry_phases"](states[..., 0]).sum() / (2 * np.pi)
+    np.testing.assert_allclose(chern, 1, atol=1e-10)
+
+
+def test_floquet_graphene_edge_states(floquet_graphene: dict[str, Any]) -> None:
+    """The ribbon has states in the gap of the bulk, and they are located at the edges."""
+    in_gap = np.abs(floquet_graphene["quasi_ribbon"]) < 0.15
+    assert in_gap.any()
+    away_from_crossing = np.abs(floquet_graphene["quasi_ribbon"]) > 0.01
+    assert np.abs(floquet_graphene["position"][in_gap & away_from_crossing]).min() > 0.8
 
 
 def test_hhg_norm(hhg: dict[str, Any]) -> None:

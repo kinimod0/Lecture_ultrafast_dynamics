@@ -24,6 +24,9 @@ equations = {
     "eq_lindblad": [
         r"$\frac{\mathrm{d}\hat{\rho}}{\mathrm{d}t} = -\mathrm{i}[\hat{H},\hat{\rho}] + \sum_{j}(\hat{L}_j\hat{\rho}\hat{L}_j^{\dagger} - \frac{1}{2}\{\hat{L}_j^{\dagger}\hat{L}_j,\hat{\rho}\})$"
     ],
+    "eq_floquet_graphene": [
+        r"$g(\mathbf{k},t) = \sum_{j=1}^{3}\mathrm{e}^{\mathrm{i}(\mathbf{k}+\mathbf{A}(t))\cdot\mathbf{d}_j}$"
+    ],
     "eq_two_level": [
         r"$\hat{H}=\dfrac{\omega_0}{2} \hat{\sigma}_z + \dfrac{B_0}{2} ( \hat{\sigma}_x \,\cos(\omega t) + \hat{\sigma}_y \,\sin(\omega t))$"
     ],
