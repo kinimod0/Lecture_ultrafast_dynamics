@@ -8,6 +8,7 @@ from typing import Any
 import matplotlib
 import numpy as np
 import pytest
+from scipy.signal import find_peaks
 
 ROOT = Path(__file__).parents[1]
 
@@ -67,6 +68,12 @@ def floquet_graphene() -> dict[str, Any]:
 def hhg() -> dict[str, Any]:
     """Run the script of the 1D atom once for all of its tests."""
     return run_script("high_harmonic_generation")
+
+
+@pytest.fixture(scope="module")
+def attosecond() -> dict[str, Any]:
+    """Run the script about attosecond pulses once for all of its tests."""
+    return run_script("attosecond_pulses")
 
 
 @pytest.fixture(scope="module")
@@ -226,6 +233,40 @@ def test_hhg_pade_order(hhg: dict[str, Any]) -> None:
     reference = propagate(800)
     errors = [np.sqrt((np.abs(propagate(n) - reference) ** 2).dot(hhg["ham"].jac)) for n in (200, 400)]
     np.testing.assert_allclose(np.log2(errors[0] / errors[1]), 4, atol=0.3)
+
+
+def test_attosecond_ground_state(attosecond: dict[str, Any]) -> None:
+    """The imaginary time propagation gives the lowest eigenvalue of the Hamiltonian."""
+    xs, ks = attosecond["xs_atom"], attosecond["ks_atom"]
+    kinetic = np.fft.ifft(ks[:, None] ** 2 / 2 * np.fft.fft(np.eye(len(xs)), axis=0), axis=0).real
+    exact = np.linalg.eigvalsh(kinetic + np.diag(attosecond["vpotential"](xs)))[0]
+    np.testing.assert_allclose(-attosecond["Ip"], exact, atol=2e-4)
+
+
+def test_attosecond_split_step(attosecond: dict[str, Any]) -> None:
+    """A free wave packet spreads like the exact solution."""
+    xs, ks, t = attosecond["xs_atom"], attosecond["ks_atom"], 5.0
+    psi = np.exp(-(xs**2) / 2).astype(np.complex128)
+    for _ in range(10):
+        psi = attosecond["split_step"](psi, np.ones(len(xs)), np.exp(-0.5j * ks**2 * t / 10))
+    exact = np.exp(-(xs**2) / (2 * (1 + 1j * t))) / np.sqrt(1 + 1j * t)
+    np.testing.assert_allclose(psi, exact, atol=1e-10)
+
+
+def test_attosecond_train(attosecond: dict[str, Any]) -> None:
+    """The pulses follow each other after half a cycle and are longer than the limit given by the spectrum."""
+    train = attosecond["train"]
+    peaks, _ = find_peaks(train, height=0.5 * train.max())
+    assert len(peaks) == 3
+    # the envelope of the laser shifts the pulses slightly
+    np.testing.assert_allclose(np.diff(attosecond["ts"][peaks]), attosecond["period"] / 2, rtol=0.1)
+    assert 1.3 < attosecond["length_train"] / attosecond["length_shortest"] < 1.8
+
+
+def test_attosecond_single_pulse(attosecond: dict[str, Any]) -> None:
+    """The carrier-envelope phase decides whether there are one or two pulses."""
+    n_pulses = [len(find_peaks(pulse, height=0.1 * pulse.max())[0]) for pulse in attosecond["single"]]
+    assert n_pulses == [2, 1]
 
 
 def test_hydrogen_energies(hydrogen: dict[str, Any]) -> None:
