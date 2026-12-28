@@ -12,9 +12,10 @@ The scripts are written for master's students in theoretical physics. We recomme
 | 4. [Pump-probe spectroscopy](pump_probe.py) | Density matrix and Lindblad equation, relaxation and dephasing and how to measure them | a few seconds |
 | 5. [Graphene in circularly polarized light](floquet_graphene.py) | Floquet bands, Berry curvature and Chern number, edge states of a topological insulator | a few seconds |
 | 6. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
-| 7. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 7. [Attosecond pulses](attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
+| 8. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The hydrogen atom builds on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -134,6 +135,20 @@ where *f*(*t*) is the envelope function of a sin² laser pulse. We choose Dirich
 
 <p align = "center">
 <img src='figures/HHG.png' width = 400>
+</p>
+
+# Attosecond pulses
+The high harmonics of the one-dimensional atom in a realistic laser field (800 nm) form light pulses that are shorter than a femtosecond.
+A time-frequency analysis shows when each photon energy is emitted, in agreement with the classical electrons of the three-step model:
+
+<p align = "center">
+<img src='figures/attosecond_emission.png' width = 700 alt = "Emitted frequency as a function of time for all electrons and only for short paths, compared with classical electrons">
+</p>
+
+A filter turns the harmonics into a train of attosecond pulses, two in each optical cycle. With a laser pulse of only a few cycles, a single pulse is possible.
+
+<p align = "center">
+<img src='figures/attosecond_pulses.png' width = 700 alt = "Train of attosecond pulses in the laser field, and the strongest pulse compared with the shortest possible one">
 </p>
 
 # Hydrogen atom
