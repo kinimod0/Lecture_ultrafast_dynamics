@@ -97,7 +97,7 @@ def test_two_band_model(tight_binding: dict[str, Any]) -> None:
 def test_graphene_dirac_points(tight_binding: dict[str, Any]) -> None:
     """The bands touch at K and K' and have the energies -3 and 3 at Gamma."""
     kpts = np.array([[1 / 3, 1 / 3], [-1 / 3, -1 / 3], [0.0, 0.0]])
-    lower, upper = tight_binding["GetGraBands"](kpts)
+    lower, upper = tight_binding["graphene_bands"](kpts)
     np.testing.assert_allclose(lower, [0, 0, -3], atol=1e-12)
     np.testing.assert_allclose(upper, [0, 0, 3], atol=1e-12)
 

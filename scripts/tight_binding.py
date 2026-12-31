@@ -24,7 +24,7 @@ plt.rcParams["axes.axisbelow"] = True  # draw the grid behind the data
 # # Example 1: One-band model (D=1)
 # The simplest crystal is a ring of $L$ sites with a single orbital $|R\rangle$ each and hopping between nearest neighbors,
 # $$\hat{H} = \sum_{R=0}^{L-1} \Big( |R\rangle\langle R+1| + |R+1\rangle\langle R| \Big), \quad |L\rangle = |0\rangle.$$
-# The function *OneBand_RealSpace* builds this $L \times L$ matrix and diagonalizes it.
+# The function *one_band_real_space* builds this $L \times L$ matrix and diagonalizes it.
 # This works for any arrangement of sites, but the numerical effort grows as $L^3$.
 #
 # The effort can be reduced with the translational symmetry.
@@ -34,14 +34,14 @@ plt.rcParams["axes.axisbelow"] = True  # draw the grid behind the data
 # where the periodic boundary condition $\mathrm{e}^{\mathrm{i}kL} = 1$ allows only $L$ different values of $k$ in the first Brillouin zone $[-\pi, \pi)$.
 # Inserting them gives the energies directly,
 # $$\hat{H} |k\rangle = \left(\mathrm{e}^{\mathrm{i}k} + \mathrm{e}^{-\mathrm{i}k}\right) |k\rangle \quad\Rightarrow\quad \varepsilon(k) = 2 \cos k.$$
-# The function *OneBand_RecipSpace* evaluates this formula, no diagonalization is needed.
+# The function *one_band_reciprocal_space* evaluates this formula, no diagonalization is needed.
 #
 # Note the sign: textbooks often write the hopping as $-t$ with $t > 0$, which puts the minimum of the band at $k=0$.
 # Here, the hopping is $+1$ and the minimum is at $k=\pm\pi$.
 
 
 # %%
-def OneBand_RealSpace(L: int) -> np.ndarray:
+def one_band_real_space(L: int) -> np.ndarray:
     """Calculate the energies of the one-band model from the real-space Hamiltonian.
 
     The chain has periodic boundary conditions and a hopping of 1.
@@ -61,7 +61,7 @@ def OneBand_RealSpace(L: int) -> np.ndarray:
     return eps
 
 
-def OneBand_RecipSpace(L: int) -> tuple[np.ndarray, np.ndarray]:
+def one_band_reciprocal_space(L: int) -> tuple[np.ndarray, np.ndarray]:
     """Calculate the energies of the one-band model in reciprocal space.
 
     Args:
@@ -85,8 +85,8 @@ def OneBand_RecipSpace(L: int) -> tuple[np.ndarray, np.ndarray]:
 # %%
 L = 16
 
-eps_r = OneBand_RealSpace(L)
-ks, eps_k = OneBand_RecipSpace(L)
+eps_r = one_band_real_space(L)
+ks, eps_k = one_band_reciprocal_space(L)
 
 indx_eig = np.argsort(eps_k)
 
@@ -109,9 +109,9 @@ plt.show()
 # The bandwidth is 4, twice the number of neighbors times the hopping.
 
 # %%
-ks_8, epsk_8 = OneBand_RecipSpace(8)
-ks_16, epsk_16 = OneBand_RecipSpace(16)
-ks_32, epsk_32 = OneBand_RecipSpace(32)
+ks_8, epsk_8 = one_band_reciprocal_space(8)
+ks_16, epsk_16 = one_band_reciprocal_space(16)
+ks_32, epsk_32 = one_band_reciprocal_space(32)
 
 fig, ax = plt.subplots(1, 3, sharey=True, figsize=(16, 6))
 
@@ -155,7 +155,7 @@ plt.show()
 
 
 # %%
-def TwoBand_RecipSpace(eps0: float, dlt: float, L: int) -> tuple[np.ndarray, np.ndarray]:
+def two_band_reciprocal_space(eps0: float, dlt: float, L: int) -> tuple[np.ndarray, np.ndarray]:
     """Calculate the energies of the two-band model in reciprocal space.
 
     Args:
@@ -188,9 +188,9 @@ def TwoBand_RecipSpace(eps0: float, dlt: float, L: int) -> tuple[np.ndarray, np.
 # %%
 eps0, dlt = 0.0, 0.5
 
-ks_16, epsk_16 = TwoBand_RecipSpace(eps0, dlt, 16)
-ks_32, epsk_32 = TwoBand_RecipSpace(eps0, dlt, 32)
-ks_64, epsk_64 = TwoBand_RecipSpace(eps0, dlt, 64)
+ks_16, epsk_16 = two_band_reciprocal_space(eps0, dlt, 16)
+ks_32, epsk_32 = two_band_reciprocal_space(eps0, dlt, 32)
+ks_64, epsk_64 = two_band_reciprocal_space(eps0, dlt, 64)
 
 fig, ax = plt.subplots(1, 3, sharey=True, figsize=(16, 6))
 
@@ -236,7 +236,7 @@ plt.show()
 # %% [markdown]
 # ### Lattice, unit cell and reciprocal lattice
 # The lattice vectors are $\vec{a}_1 = (1, 0)$ and $\vec{a}_2 = (-\frac{1}{2}, \frac{\sqrt{3}}{2})$.
-# The reciprocal lattice vectors are defined by $\vec{a}_i \cdot \vec{b}_j = 2\pi\delta_{ij}$, which *GetRecip2d* solves as a system of linear equations.
+# The reciprocal lattice vectors are defined by $\vec{a}_i \cdot \vec{b}_j = 2\pi\delta_{ij}$, which *reciprocal_lattice_vectors* solves as a system of linear equations.
 #
 # In the plot of the real-space lattice, A is purple, B is green and the red lines are the borders of the unit cells.
 # In the reciprocal lattice, the blue points are $K = \frac{1}{3}(\vec{b}_1 + \vec{b}_2)$ and the orange points $K' = -K$, each up to a reciprocal lattice vector.
@@ -244,7 +244,7 @@ plt.show()
 
 
 # %%
-def GetRecip2d(a1: np.ndarray, a2: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def reciprocal_lattice_vectors(a1: np.ndarray, a2: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Calculate the reciprocal lattice vectors of a 2D lattice.
 
     Args:
@@ -260,7 +260,7 @@ def GetRecip2d(a1: np.ndarray, a2: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return b1, b2
 
 
-def PlotLattice(ax: plt.Axes, a1: np.ndarray, a2: np.ndarray, nmax: int = 3) -> None:
+def plot_lattice(ax: plt.Axes, a1: np.ndarray, a2: np.ndarray, nmax: int = 3) -> None:
     """Plot the graphene lattice with its bonds and unit cells in real space.
 
     Args:
@@ -298,7 +298,7 @@ def PlotLattice(ax: plt.Axes, a1: np.ndarray, a2: np.ndarray, nmax: int = 3) -> 
             ax.plot([p1[0], p2[0]], [p1[1], p2[1]], c="red", ls="--", zorder=9)
 
 
-def PlotRecipLattice(ax: plt.Axes, b1: np.ndarray, b2: np.ndarray, nmax: int = 1) -> None:
+def plot_reciprocal_lattice(ax: plt.Axes, b1: np.ndarray, b2: np.ndarray, nmax: int = 1) -> None:
     """Plot the reciprocal lattice with the K and K' points.
 
     Args:
@@ -326,17 +326,17 @@ def PlotRecipLattice(ax: plt.Axes, b1: np.ndarray, b2: np.ndarray, nmax: int = 1
 a1 = np.array([1.0, 0.0])
 a2 = np.array([-0.5, 0.5 * np.sqrt(3.0)])
 
-b1, b2 = GetRecip2d(a1, a2)
+b1, b2 = reciprocal_lattice_vectors(a1, a2)
 
 fig, ax = plt.subplots(1, 2, figsize=(16, 8))
 
-PlotLattice(ax[0], a1, a2)
+plot_lattice(ax[0], a1, a2)
 ax[0].set_xlim(-2, 2)
 ax[0].set_ylim(-2, 2)
 ax[0].set_xlabel(r"$x / a$")
 ax[0].set_ylabel(r"$y / a$")
 
-PlotRecipLattice(ax[1], b1, b2, nmax=2)
+plot_reciprocal_lattice(ax[1], b1, b2, nmax=2)
 ax[1].set_xlim(-12, 12)
 ax[1].set_ylim(-12, 12)
 ax[1].set_xlabel(r"$k_x \, [1/a]$")
@@ -358,7 +358,7 @@ plt.show()
 
 
 # %%
-def GetGraBands(kpts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def graphene_bands(kpts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Calculate the energies of the two graphene bands.
 
     Args:
@@ -380,7 +380,7 @@ kpts = np.zeros([nk, 2])
 kpts[:, 0] = xk
 kpts[:, 1] = xk
 
-eps_l, eps_u = GetGraBands(kpts)
+eps_l, eps_u = graphene_bands(kpts)
 
 fig, ax = plt.subplots(figsize=(8, 6))
 
@@ -411,7 +411,7 @@ plt.show()
 # %%
 grid = np.linspace(-2, 2, 401)
 k1, k2 = np.meshgrid(grid, grid)
-eps_2d = GetGraBands(np.stack((k1.ravel(), k2.ravel()), axis=1))[1].reshape(k1.shape)
+eps_2d = graphene_bands(np.stack((k1.ravel(), k2.ravel()), axis=1))[1].reshape(k1.shape)
 kx = k1 * b1[0] + k2 * b2[0]
 ky = k1 * b1[1] + k2 * b2[1]
 K = (b1 + b2) / 3  # Dirac point
@@ -434,7 +434,7 @@ ax[0].legend(facecolor="gray")
 q = np.linspace(-1.5, 1.5, 301)
 k_line = K + q[:, None] * np.array([1.0, 0.0])
 kpts_line = k_line.dot(np.array([a1, a2]).T) / (2 * np.pi)  # coefficients k1 and k2 from k * a_i = 2 pi k_i
-eps_l, eps_u = GetGraBands(kpts_line)
+eps_l, eps_u = graphene_bands(kpts_line)
 
 ax[1].plot(q, eps_l, c="C0")
 ax[1].plot(q, eps_u, c="C1")
