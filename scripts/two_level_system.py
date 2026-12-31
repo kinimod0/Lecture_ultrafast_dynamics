@@ -229,3 +229,8 @@ plt.show()
 #    Compare the average of $-\langle\hat{\sigma}_z\rangle/2$ with the magnetization above.
 # 7. **Two spins:** extend the script to two coupled spins, for example with the coupling $J\,\hat{\sigma}_z^{(1)}\hat{\sigma}_z^{(2)}/4$.
 #    How many resonances do you find, and where are they?
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#two-level-system).

@@ -164,3 +164,6 @@ Propagation of atomic wavefunctions using the [*Matrix Iterative Method*](https:
 <img src='figures/hydrogen_pulse.png' width = 400>
 <img src='figures/hydrogen_spectrum.png' width = 400>
 </p>
+
+# References
+Publications and textbooks for each topic are listed in [docs/references.md](docs/references.md).
