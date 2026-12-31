@@ -34,7 +34,7 @@ import numpy as np
 import scipy.sparse as ssp
 import scipy.sparse.linalg as ssla
 
-from classes_and_functions import Hamiltonian, venvelope, vpotential
+from helpers import Hamiltonian, venvelope, vpotential
 
 # %% [markdown]
 # ### Grid and eigenstates

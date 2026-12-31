@@ -10,7 +10,7 @@ import numpy as np
 import pytest
 from scipy.signal import find_peaks
 
-ROOT = Path(__file__).parents[1]
+SCRIPTS = Path(__file__).parents[1] / "scripts"
 
 
 def run_script(name: str) -> dict[str, Any]:
@@ -22,22 +22,22 @@ def run_script(name: str) -> dict[str, Any]:
     Returns:
         All variables of the script after it has finished.
     """
-    return runpy.run_path(str(ROOT / f"{name}.py"))
+    return runpy.run_path(str(SCRIPTS / f"{name}.py"))
 
 
 @pytest.fixture(scope="module", autouse=True)
 def script_environment() -> Iterator[None]:
-    """Let the scripts find classes_and_functions and plot without opening windows."""
+    """Let the scripts find helpers.py and plot without opening windows."""
     matplotlib.use("agg")
     with pytest.MonkeyPatch.context() as patch:
-        patch.syspath_prepend(ROOT)
+        patch.syspath_prepend(SCRIPTS)
         yield
 
 
 @pytest.fixture(scope="module")
 def tight_binding() -> dict[str, Any]:
     """Run the tight-binding script once for all of its tests."""
-    return run_script("TightBindingModels")
+    return run_script("tight_binding")
 
 
 @pytest.fixture(scope="module")

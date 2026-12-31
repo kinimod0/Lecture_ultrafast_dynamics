@@ -18,7 +18,7 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
-from classes_and_functions import vpotential
+from helpers import vpotential
 
 plt.rcParams["axes.axisbelow"] = True  # draw the grid behind the data
 

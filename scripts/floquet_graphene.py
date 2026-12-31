@@ -1,6 +1,6 @@
 # %% [markdown]
 # # Graphene in circularly polarized light
-# In *TightBindingModels.py*, we saw that the two bands of graphene touch at the Dirac points.
+# In *tight_binding.py*, we saw that the two bands of graphene touch at the Dirac points.
 # Here, we irradiate graphene with circularly polarized light and open a gap there.
 # The gap is special: the light turns graphene into a topological insulator, which does not conduct in the bulk but has conducting states at its edges.
 # Changing the properties of a material with periodic light in this way is called Floquet engineering.
@@ -11,7 +11,7 @@
 # - see the edge states that follow from it.
 #
 # ### Graphene in a laser field
-# We use the same lattice and the same units as in *TightBindingModels.py*: the hopping amplitude, the lattice constant $a$ and $\hbar$ are 1.
+# We use the same lattice and the same units as in *tight_binding.py*: the hopping amplitude, the lattice constant $a$ and $\hbar$ are 1.
 # The Hamiltonian is a $2 \times 2$ matrix for each $\vec{k} = k_1\vec{b}_1 + k_2\vec{b}_2$.
 #
 # The electric field of the light is included with the Peierls substitution, as for the Hubbard dimer.
