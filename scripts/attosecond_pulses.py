@@ -415,6 +415,8 @@ plt.show()
 # For $\varphi = 0$, electrons from two half cycles reach the selected energy, and there are two pulses.
 # For $\varphi = \pi/2$, there is only one.
 # The carrier-envelope phase of the laser therefore has to be controlled to generate single attosecond pulses in this way.
+#
+# How the length of such short pulses can be measured is the topic of *attosecond_streaking.py*.
 
 # %% [markdown]
 # **Exercises**
@@ -434,9 +436,6 @@ plt.show()
 # 6. **Longer wavelength:** use $\omega = 0.04$ and adapt *x_max* and *x_absorb* to the longer paths of the electron.
 #    How does the cutoff change?
 #    Use the classical electrons to predict how the attochirp in the middle of the plateau depends on $\omega$, and check it.
-# 7. **Attosecond streaking:** how can such a short pulse be measured?
-#    Simulate an experiment in which the attosecond pulse ionizes the atom in the presence of a weak laser field.
-#    Plot the momentum distribution of the free electron as a function of the delay between both.
 
 # %% [markdown]
 # **Expected results and further reading**
