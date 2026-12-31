@@ -6,7 +6,7 @@
 #
 # In this script, you will
 # - expand the wave function in spherical harmonics and derive the equations for its radial parts,
-# - solve them with the *Multiphoton-Matrix-Iterative-Method* from the lecture (following https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125),
+# - solve them with the *Matrix Iterative Method* of Nurhuda and Faisal (https://doi.org/10.1103/PhysRevA.60.3125),
 # - see what happens to the electron if a single photon is enough to ionize the atom.
 #
 # We use atomic units, $\hbar = m_{\text{e}} = e = 4\pi\varepsilon_0 = 1$, so the ground state has the energy $-1/2$.
