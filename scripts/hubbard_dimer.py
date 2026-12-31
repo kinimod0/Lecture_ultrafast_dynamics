@@ -191,7 +191,7 @@ def step_operators(U: float, A: float, omega: float, nt: int = 200) -> np.ndarra
     return (evecs * np.exp(-1j * evals * dt)[:, None, :]) @ evecs.conj().transpose(0, 2, 1)
 
 
-def J_floquet(U: float, A: float, omega: float) -> float:
+def exchange_floquet(U: float, A: float, omega: float) -> float:
     """Calculate the exchange interaction in a laser field from the quasienergies.
 
     Args:
@@ -211,7 +211,7 @@ def J_floquet(U: float, A: float, omega: float) -> float:
     return np.angle(multipliers[i_singlet]) * omega / (2 * np.pi)
 
 
-def J_laser_sw(U: float, A: float | np.ndarray, omega: float, n_max: int = 30) -> np.ndarray:
+def exchange_schrieffer_wolff(U: float, A: float | np.ndarray, omega: float, n_max: int = 30) -> np.ndarray:
     """Calculate the exchange interaction in a laser field with the Schrieffer-Wolff transformation.
 
     Args:
@@ -229,8 +229,8 @@ def J_laser_sw(U: float, A: float | np.ndarray, omega: float, n_max: int = 30) -
 
 As = np.linspace(0, 3, 61)
 omegas = (16.0, 6.0)  # laser frequencies above and below U
-J_driven = np.array([[J_floquet(U, A, omega) for A in As] for omega in omegas])
-J_driven_sw = np.array([J_laser_sw(U, As, omega) for omega in omegas])
+J_driven = np.array([[exchange_floquet(U, A, omega) for A in As] for omega in omegas])
+J_driven_sw = np.array([exchange_schrieffer_wolff(U, As, omega) for omega in omegas])
 
 fig, ax = plt.subplots()
 for i, omega in enumerate(omegas):
@@ -286,7 +286,7 @@ for i, A in enumerate(amplitudes):
 fig, ax = plt.subplots()
 for i, A in enumerate(amplitudes):
     ax.plot(ts, spins[i], c=f"C{i}", lw=1, label=f"A = {A}")
-    ax.plot(ts, 0.5 * np.cos(J_floquet(U, A, omega) * ts), "k--", lw=1)
+    ax.plot(ts, 0.5 * np.cos(exchange_floquet(U, A, omega) * ts), "k--", lw=1)
 ax.set_xlabel("time")
 ax.set_ylabel(r"$\langle S_1^z\rangle$")
 ax.set_title("Spin on site 1")
