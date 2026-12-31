@@ -128,8 +128,24 @@ Small deviations are normal if you use a different grid or time step.
    The attochirp in the middle of the plateau, measured as the change of the return time with the photon energy, is proportional to *ω*.
    It decreases from 11.0 to 7.8 in atomic units, the classical electrons predict 10.9 and 7.7.
    This was calculated with *x_max* = 122 and *x_absorb* = 61.
-7. **Attosecond streaking:** the mean momentum follows the vector potential of the laser at the time of the ionization, *p*(*τ*) ≈ *p*₀ − *A*(*τ*), with *p*₀ = √(2(*Ω* − *I*ₚ)) for the photon energy *Ω* of the attosecond pulse.
-   The trace therefore oscillates with the period of the laser and the amplitude *E*₀/*ω* of its vector potential.
+
+## Attosecond streaking
+1. **Variance:** the mean frequency at the time *t* is *Ω*₀ + *βσ*_Ω² *t*/*σ*ₜ².
+   With it, the covariance of time and frequency is *βσ*_Ω², which gives the term that is linear in the field.
+2. **Sign of the chirp:** the wide and the narrow parts of the trace are exchanged.
+   At the maximum of the laser field, the standard deviation of the momentum is 0.07 for *β* = −11 and 0.17 for *β* = 11.
+   A single delay is not enough, because it does not separate the contributions of the length, the chirp and the spectrum.
+3. **Field strength:** the distribution is wider by 0.2 %, 0.7 %, 2.3 % and 7.9 % for *E*₀ = 0.0025, 0.005, 0.01 and 0.02.
+   The shortest pulses that can be measured are about 300, 210, 150 and 110 as.
+4. **Semiclassical model:** the trace looks almost the same, and the fit gives 122 as and 193 as.
+   The mean momentum is larger by 0.03, because the model neglects that slower electrons are more likely to be released.
+5. **Long pulses:** there are five lines at a distance of *ω* = 0.057 in energy, which corresponds to the absorption or emission of laser photons.
+   They hardly depend on the delay, so there is no information about the time any more.
+6. **Two pulses:** a second, weaker curve follows *p*₀ − *A*(*τ* + *T*/2), where *T* is the length of an optical cycle.
+   Where both curves overlap, they interfere, and the lines have a distance of about 2*ω* = 0.114 in energy.
+7. **Time delay:** *δ* is about −13, −9, −7 and −5 as for *Ω*₀ = 2.5, 3, 3.5 and 4, and 0 in the semiclassical model.
+   The difference comes from the potential of the atom, which acts on the electron while it leaves.
+   Faster electrons are less affected.
 
 ## Hydrogen atom
 1. **Fermi's golden rule:** the ionization probability is 1.59 % for *E*₀ = 0.05 and 6.20 % for *E*₀ = 0.1, the simulation gives 1.61 % and 6.28 %.

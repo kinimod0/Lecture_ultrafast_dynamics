@@ -77,6 +77,12 @@ def attosecond() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
+def streaking() -> dict[str, Any]:
+    """Run the script about attosecond streaking once for all of its tests."""
+    return run_script("attosecond_streaking")
+
+
+@pytest.fixture(scope="module")
 def hydrogen() -> dict[str, Any]:
     """Run the hydrogen script once for all of its tests."""
     return run_script("hydrogen_atom")
@@ -267,6 +273,30 @@ def test_attosecond_single_pulse(attosecond: dict[str, Any]) -> None:
     """The carrier-envelope phase decides whether there are one or two pulses."""
     n_pulses = [len(find_peaks(pulse, height=0.1 * pulse.max())[0]) for pulse in attosecond["single"]]
     assert n_pulses == [2, 1]
+
+
+def test_streaking_pulses(streaking: dict[str, Any]) -> None:
+    """The pulses have the lengths given by the formula."""
+    ts = np.linspace(-20, 20, 40001)
+    for beta, length in zip(streaking["betas"], streaking["lengths"], strict=True):
+        intensity = np.abs(streaking["attosecond_pulse"](ts, beta)) ** 2
+        inside = ts[intensity > intensity.max() / 2]
+        np.testing.assert_allclose(np.ptp(inside) * streaking["AS"], length, atol=0.1)
+
+
+def test_streaking_momentum(streaking: dict[str, Any]) -> None:
+    """The mean momentum follows the vector potential of the laser."""
+    expected = streaking["p_0"] - streaking["vector_potential"](streaking["delays"])
+    for trace in streaking["traces"]:
+        mean = trace.dot(streaking["momenta"]) / trace.sum(axis=1)
+        np.testing.assert_allclose(mean, expected, atol=0.1)
+        assert np.corrcoef(mean, expected)[0, 1] > 0.99
+
+
+def test_streaking_reconstruction(streaking: dict[str, Any]) -> None:
+    """The analysis of the traces gives the length and the chirp of the pulses."""
+    np.testing.assert_allclose(streaking["measured_lengths"], streaking["lengths"], rtol=0.03)
+    np.testing.assert_allclose(streaking["measured_betas"], streaking["betas"], atol=0.3)
 
 
 def test_hydrogen_energies(hydrogen: dict[str, Any]) -> None:

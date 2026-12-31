@@ -15,9 +15,10 @@ We recommend this order:
 | 5. [Graphene in circularly polarized light](scripts/floquet_graphene.py) | Floquet bands, Berry curvature and Chern number, edge states of a topological insulator | a few seconds |
 | 6. [High harmonic generation](scripts/high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
 | 7. [Attosecond pulses](scripts/attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
-| 8. [Hydrogen atom](scripts/hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 8. [Attosecond streaking](scripts/attosecond_streaking.py) | Measuring the length and the chirp of an attosecond pulse with a laser field as a clock | a few seconds |
+| 9. [Hydrogen atom](scripts/hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script ends with exercises. The solutions are not included, but you can compare your results with the [expected results](docs/expected_results.md).
+The attosecond pulses and the hydrogen atom build on the one-dimensional atom, attosecond streaking shows how to measure the attosecond pulses, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script ends with exercises. The solutions are not included, but you can compare your results with the [expected results](docs/expected_results.md).
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -152,6 +153,17 @@ A filter turns the harmonics into a train of attosecond pulses, two in each opti
 <p align = "center">
 <img src='figures/attosecond_pulses.png' width = 700 alt = "Train of attosecond pulses in the laser field, and the strongest pulse compared with the shortest possible one">
 </p>
+
+# Attosecond streaking
+How can we measure pulses that are shorter than the response of any detector?
+Two attosecond pulses with the same spectrum, but different lengths, ionize an atom in a laser field.
+The momentum of the electrons depends on the time of the ionization:
+
+<p align = "center">
+<img src='figures/attosecond_streaking.png' width = 700 alt = "Streaking traces of a pulse with 120 as and a pulse with 191 as, which follow the vector potential of the laser">
+</p>
+
+The width of the trace tells us the length and the chirp of both pulses.
 
 # Hydrogen atom
 Propagation of atomic wavefunctions using the [*Matrix Iterative Method*](https://doi.org/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads

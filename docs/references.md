@@ -75,8 +75,18 @@ If there is a free version on arXiv, it is linked after the publication.
   Measures that the harmonics are not emitted at the same time, which is the attochirp in the script.
 - M. D. Feit, J. A. Fleck and A. Steiger, *Solution of the Schrödinger equation by a spectral method*, [J. Comput. Phys. 47, 412 (1982)](https://doi.org/10.1016/0021-9991%2882%2990091-2).
   The split-operator method with Fourier transforms.
+
+## Attosecond streaking
 - J. Itatani et al., *Attosecond Streak Camera*, [Phys. Rev. Lett. 88, 173903 (2002)](https://doi.org/10.1103/PhysRevLett.88.173903).
-  The idea behind exercise 7: how the length of such short pulses can be measured.
+  The idea of the method.
+- E. Goulielmakis et al., *Direct Measurement of Light Waves*, [Science 305, 1267 (2004)](https://doi.org/10.1126/science.1100866).
+  Measures the oscillation of a laser field with a streaking trace.
+- Y. Mairesse and F. Quéré, *Frequency-resolved optical gating for complete reconstruction of attosecond bursts*, [Phys. Rev. A 71, 011401 (2005)](https://doi.org/10.1103/PhysRevA.71.011401).
+  Reconstructs pulses of any shape from the whole trace, based on the semiclassical model from exercise 4.
+- M. Schultze et al., *Delay in Photoemission*, [Science 328, 1658 (2010)](https://doi.org/10.1126/science.1189401).
+  Measures a time shift of about 20 as between electrons from two orbitals of neon, see exercise 7.
+- R. Pazourek, S. Nagele and J. Burgdörfer, *Attosecond chronoscopy of photoemission*, [Rev. Mod. Phys. 87, 765 (2015)](https://doi.org/10.1103/RevModPhys.87.765).
+  Review that explains where these time shifts come from.
 
 ## Hydrogen atom
 - M. Nurhuda and F. H. M. Faisal, *Numerical solution of time-dependent Schrödinger equation for multiphoton processes: A matrix iterative method*, [Phys. Rev. A 60, 3125 (1999)](https://doi.org/10.1103/PhysRevA.60.3125).
