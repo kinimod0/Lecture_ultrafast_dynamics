@@ -76,7 +76,7 @@ for i_o, omega_0 in enumerate(omega_0s):  # iteration over all omega_0s
     psi_02 = np.array([0, 1])  # state 2
     t_end = 2 * np.pi / omega  # time of a single period
 
-    def Hmat(t: float) -> np.ndarray:
+    def hamiltonian(t: float) -> np.ndarray:
         """Calculate the Hamiltonian for a pseudo spin in an external circularly polarized field.
 
         Args:
@@ -85,10 +85,10 @@ for i_o, omega_0 in enumerate(omega_0s):  # iteration over all omega_0s
         Returns:
             Hamiltonian at time t of shape (2, 2).
         """
-        # Hmat is used only within the same iteration, so omega_0 has the correct value
+        # this function is used only within the same iteration, so omega_0 has the correct value
         return omega_0 / 2 * sigma_z + B_0 / 2 * (sigma_x * np.cos(omega * t) + sigma_y * np.sin(omega * t))  # noqa: B023
 
-    def SE(t: float, psi: np.ndarray) -> np.ndarray:
+    def schroedinger_rhs(t: float, psi: np.ndarray) -> np.ndarray:
         """Calculate the right hand side of the Schrödinger equation.
 
         The equation is psi'(t) = -i H(t).psi(t).
@@ -100,7 +100,7 @@ for i_o, omega_0 in enumerate(omega_0s):  # iteration over all omega_0s
         Returns:
             Time derivative of the state.
         """
-        return -1j * Hmat(t).dot(psi)
+        return -1j * hamiltonian(t).dot(psi)
 
     def jac(t: float, psi: np.ndarray) -> np.ndarray:
         """Calculate the Jacobian of the right hand side of the Schrödinger equation.
@@ -114,15 +114,15 @@ for i_o, omega_0 in enumerate(omega_0s):  # iteration over all omega_0s
         Returns:
             Jacobian of shape (2, 2).
         """
-        return -1j * Hmat(t)
+        return -1j * hamiltonian(t)
 
     # tight tolerances, since the susceptibility is a second derivative and amplifies errors
-    ode1 = complex_ode(SE, jac)
+    ode1 = complex_ode(schroedinger_rhs, jac)
     ode1.set_integrator("dop853", rtol=1e-10, atol=1e-12)
     ode1.set_initial_value(psi_01, t_0)
     ode1.integrate(t_end)
 
-    ode2 = complex_ode(SE, jac)
+    ode2 = complex_ode(schroedinger_rhs, jac)
     ode2.set_integrator("dop853", rtol=1e-10, atol=1e-12)
     ode2.set_initial_value(psi_02, t_0)
     ode2.integrate(t_end)

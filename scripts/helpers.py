@@ -102,7 +102,7 @@ def coeffs_from_difference_map(dxs: np.ndarray, size: int, order: int) -> tuple[
     return first_deriv_coefficients, second_deriv_coefficients
 
 
-def calculate_FDM_coefficients_DBC(xs: np.ndarray, order: int = 2, return_dx: bool = False) -> tuple[np.ndarray, ...]:
+def finite_difference_coefficients(xs: np.ndarray, order: int = 2, return_dx: bool = False) -> tuple[np.ndarray, ...]:
     """Calculate the finite difference coefficients on a nonuniform grid for Dirichlet boundary conditions.
 
     Args:
@@ -212,7 +212,7 @@ class Hamiltonian:
         self.size = len(self.xs)
 
         self.pot_func = pot_func
-        coefficients1, coefficients2, dxs = calculate_FDM_coefficients_DBC(self.xs, order=order, return_dx=True)
+        coefficients1, coefficients2, dxs = finite_difference_coefficients(self.xs, order=order, return_dx=True)
         self.jac = build_jacobi_det_grid(dxs, self.size, order=order)
 
         self._build_static_parts([coefficients1, coefficients2], order=order)

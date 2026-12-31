@@ -138,18 +138,18 @@ ham.minimal_coupling_phi(E_0, omega)  # coupling the field to the Hamiltonian
 # $$\psi(t + \Delta t) \approx \mathrm{e}^{-\mathrm{i}\hat{H}(t + \Delta t/2)\Delta t}\, \psi(t).$$
 # Four methods are implemented:
 # - *exp_midpt* applies this matrix exponential directly (exponential midpoint rule).
-# - *CN* approximates it by a fraction (Crank-Nicolson), which requires solving a system of linear equations in each step,
+# - *crank_nicolson* approximates it by a fraction, which requires solving a system of linear equations in each step,
 # $$\left(1 + \frac{\mathrm{i}\Delta t}{2}\hat{H}\right)\psi(t + \Delta t) = \left(1 - \frac{\mathrm{i}\Delta t}{2}\hat{H}\right)\psi(t).$$
-# - *CFM4* uses the Hamiltonian at two times in each step (commutator-free Magnus method).
-# - *CFM4_Pade* is the same method, but approximates the matrix exponentials by a more accurate fraction than Crank-Nicolson (Padé approximation),
+# - *magnus_4* uses the Hamiltonian at two times in each step (commutator-free Magnus method).
+# - *magnus_4_pade* is the same method, but approximates the matrix exponentials by a more accurate fraction than Crank-Nicolson (Padé approximation),
 # $$\mathrm{e}^{-\mathrm{i}\hat{A}} \approx \frac{1 - \mathrm{i}\hat{A}/2 - \hat{A}^2/12}{1 + \mathrm{i}\hat{A}/2 - \hat{A}^2/12}.$$
 #
 # The error at the end of the pulse is proportional to $\Delta t^2$ for the first two and to $\Delta t^4$ for the last two.
 # All four conserve the norm.
 #
 # For this pulse, Crank-Nicolson is accurate enough.
-# *CFM4_Pade* needs more time per step, but it is much more accurate, and we will need it in exercise 1.
-# Caution: with this grid, *exp_midpt* and *CFM4* take about 1000 times longer than Crank-Nicolson, which means hours.
+# *magnus_4_pade* needs more time per step, but it is much more accurate, and we will need it in exercise 1.
+# Caution: with this grid, *exp_midpt* and *magnus_4* take about 1000 times longer than Crank-Nicolson, which means hours.
 # The effort for a matrix exponential grows with the norm of the matrix, which is very large here, since the grid is very fine close to the atom.
 # To try them out, use a uniform grid with fewer points, for example nx = 201 between -40 and 40.
 #
@@ -159,10 +159,10 @@ ham.minimal_coupling_phi(E_0, omega)  # coupling the field to the Hamiltonian
 
 # %%
 psi0 = evecs[:, 0]  # ground state
-sqr36 = np.sqrt(3.0) / 6.0  # parameter for CFM4
+sqr36 = np.sqrt(3.0) / 6.0  # parameter for magnus_4
 
 
-def CFM4(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
+def magnus_4(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
     """Propagate the state with the commutator-free Magnus method of 4th order.
 
     Args:
@@ -204,7 +204,7 @@ def exp_midpt(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
 unit = ssp.eye(nx)  # unit matrix for the Crank Nicholson method
 
 
-def CN(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
+def crank_nicolson(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
     """Propagate the state with the Crank-Nicolson algorithm.
 
     Args:
@@ -240,7 +240,7 @@ def exp_pade(A: ssp.csr_matrix, psi: np.ndarray) -> np.ndarray:
     return psi
 
 
-def CFM4_Pade(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
+def magnus_4_pade(t: float, dt: float, psi: np.ndarray) -> np.ndarray:
     """Propagate the state with the commutator-free Magnus method and the Padé approximation.
 
     Args:
@@ -273,9 +273,9 @@ fidelity[0] = np.abs(psi.conj().dot(ham.jac * psi0))
 psi_t[0] = psi.copy()
 i_t_ctr = 0
 for i_t, t in enumerate(ts[:-1].tolist()):
-    psi = CN(t, dt, psi)
-    # psi = CFM4_Pade(t, dt, psi)
-    # psi = CFM4(t, dt, psi)
+    psi = crank_nicolson(t, dt, psi)
+    # psi = magnus_4_pade(t, dt, psi)
+    # psi = magnus_4(t, dt, psi)
     # psi = exp_midpt(t, dt, psi)
     if (i_t + 1) % ndt_save == 0:  # psi is the state at time ts[i_t + 1]
         i_t_ctr += 1
@@ -446,7 +446,7 @@ plt.show()
 
 # %% [markdown]
 # **Exercises**
-# 1. **Plateau and cutoff:** change the pulse to omega = 0.1, E_0 = 0.12 and Nopt = 6, and use the propagator *CFM4_Pade* with nt = 3201.
+# 1. **Plateau and cutoff:** change the pulse to omega = 0.1, E_0 = 0.12 and Nopt = 6, and use the propagator *magnus_4_pade* with nt = 3201.
 #    Calculate the Keldysh parameter and the cutoff before you run the script.
 #    Compare the spectrum with the one above.
 #    What would move the cutoff to an even higher order, halving omega or doubling E_0?
@@ -463,6 +463,6 @@ plt.show()
 #    `ham = Hamiltonian(xs, pot_func=lambda x: vpotential(x) + 0.5 * x * np.exp(-(x**2) / 4), order=4)`.
 #    What changes in the spectrum, and why?
 # 5. **Convergence:** repeat exercise 1 with Crank-Nicolson and compare the spectra for nt = 3201, 6401 and 12801.
-#    Estimate how small the time step would have to be to get the accuracy of *CFM4_Pade*.
-#    Then use *CFM4_Pade* and extend the region to xmin = -240, xmax = 240 and nx = 981, and plot the spectrum up to the 50th order (order_max = 50).
+#    Estimate how small the time step would have to be to get the accuracy of *magnus_4_pade*.
+#    Then use *magnus_4_pade* and extend the region to xmin = -240, xmax = 240 and nx = 981, and plot the spectrum up to the 50th order (order_max = 50).
 #    What changes above the 30th order, and why?

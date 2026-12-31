@@ -58,10 +58,10 @@ rs = dr * i_r + (r_max - dr * nr) * (i_r / nr) ** 2  # radial grid with smoothly
 l = 0  # l for the ground state
 
 # calculation of the first and second derivative matrices including the boundary conditions
-from helpers import calculate_FDM_coefficients_DBC
+from helpers import finite_difference_coefficients
 
 # r = 0 is included for the correct distance to the first grid point and removed again afterwards
-_, second, drs = calculate_FDM_coefficients_DBC(np.concatenate(([0.0], rs)), order=1, return_dx=True)
+_, second, drs = finite_difference_coefficients(np.concatenate(([0.0], rs)), order=1, return_dx=True)
 second, drs = second[1:], drs[1:]
 second_deriv = build_derivative_matrices(second, nr, 1, neumann=False)
 
@@ -140,7 +140,7 @@ plt.show()
 # The operator $\hat{p}_z$ couples different $\ell$.
 # We obtain its matrix elements from the commutator $\hat{p}_z=\text{i}[\hat{H}_0,\hat{z}]$ with $z = r\cos\theta$,
 # $$\langle \ell|\hat{p}_z|\ell'\rangle = -\text{i}\,c_{\ell\ell'}\left(\frac{\partial}{\partial r} - \frac{\ell(\ell+1)-\ell'(\ell'+1)}{2r}\right).$$
-# Here, $c_{\ell\ell'} = \langle Y_{\ell,0}|\cos\theta|Y_{\ell',0}\rangle$ are the cosine integrals, which are calculated by the function Cll.
+# Here, $c_{\ell\ell'} = \langle Y_{\ell,0}|\cos\theta|Y_{\ell',0}\rangle$ are the cosine integrals, which are calculated by the function *cos_matrix_element*.
 # They vanish unless $\ell' = \ell \pm 1$: a photon changes the angular momentum by one, the selection rule for dipole transitions.
 #
 # The next cell sets the parameters.
@@ -164,7 +164,7 @@ print("Electric field strength:", E_0)
 
 
 # cosine matrix elements
-def Cll(l1: int, l2: int) -> float:
+def cos_matrix_element(l1: int, l2: int) -> float:
     """Calculate the matrix element of cos(theta) between two spherical harmonics with m = 0.
 
     Args:
@@ -191,7 +191,7 @@ def Cll(l1: int, l2: int) -> float:
 from helpers import venvelope
 
 
-def Et(t: float | np.ndarray) -> np.ndarray:
+def electric_field(t: float | np.ndarray) -> np.ndarray:
     """Calculate the electric field of the pulse.
 
     Args:
@@ -205,13 +205,13 @@ def Et(t: float | np.ndarray) -> np.ndarray:
 
 # Gauss-Legendre quadrature with 5 points for all time intervals at once
 nodes, weights = np.polynomial.legendre.leggauss(5)
-E_nodes = Et(ts[:-1, None] + 0.5 * dt * (nodes + 1))
+E_nodes = electric_field(ts[:-1, None] + 0.5 * dt * (nodes + 1))
 As = np.concatenate(([0.0], -np.cumsum(0.5 * dt * E_nodes.dot(weights))))
 As_mid = 0.5 * (As[:-1] + As[1:])  # vector potential in the middle of the time steps
 
 plt.figure()
 plt.plot(ts, As, label="$A(t)$")
-plt.plot(ts, Et(ts), label="$E(t)$")
+plt.plot(ts, electric_field(ts), label="$E(t)$")
 plt.xlabel(r"time [a.$\,$u.]")
 plt.ylabel(r"vector potential/electric field [a.$\,$u.]")
 plt.title("Magnetic vector potential and electric field over time")
@@ -249,7 +249,8 @@ for l1 in range(lmax):
 
     for l2 in range(lmax):
         if abs(l1 - l2) == 1:  # all other cosine matrix elements vanish
-            Hkk = -1j * Cll(l1, l2) * (first_deriv - ssp.diags((l1 * (l1 + 1) - l2 * (l2 + 1)) / (2 * rs)))
+            derivative = first_deriv - ssp.diags((l1 * (l1 + 1) - l2 * (l2 + 1)) / (2 * rs))
+            Hkk = -1j * cos_matrix_element(l1, l2) * derivative
             OND[(l1, l2)] = (0.5j * Hkk * dt).tocsr()
 
 # all channels in a single matrix
@@ -263,7 +264,7 @@ dl, d, du, du2, ipiv, info = gttrf(OD_mat.diagonal(-1), OD_mat.diagonal(0), OD_m
 assert info == 0
 
 
-def solve_OD(b: np.ndarray) -> np.ndarray:
+def solve_off_diagonal(b: np.ndarray) -> np.ndarray:
     """Solve OD x = b for all channels at once.
 
     Args:
@@ -288,7 +289,8 @@ def solve_OD(b: np.ndarray) -> np.ndarray:
 
 # %%
 invrs2 = 1 / rs**2
-clls = np.array([Cll(l, l + 1) for l in range(lmax - 1)])  # cosine integrals between neighboring channels
+# cosine integrals between neighboring channels
+clls = np.array([cos_matrix_element(l, l + 1) for l in range(lmax - 1)])
 
 
 def calculate_acceleration_dipole_moment(bk: np.ndarray) -> float:
@@ -340,7 +342,7 @@ def iteration(i_t: int, betakm1: np.ndarray) -> np.ndarray:
     Returns:
         Next beta of shape (lmax, nr).
     """
-    return solve_OD(-As_mid[i_t - 1] * OND_mat.dot(betakm1.ravel()).reshape(betakm1.shape))
+    return solve_off_diagonal(-As_mid[i_t - 1] * OND_mat.dot(betakm1.ravel()).reshape(betakm1.shape))
 
 
 def create_phik(i_t: int, bk: np.ndarray) -> np.ndarray:
@@ -368,7 +370,7 @@ def time_step(i_t: int, bk: np.ndarray) -> np.ndarray:
         Basis coefficients of the next time step of shape (lmax, nr).
     """
     tol = 1e-16  # tolerance relative to the norm of the state, smaller corrections are below double precision
-    beta = solve_OD(create_phik(i_t, bk))  # zeroth element of the iterative method
+    beta = solve_off_diagonal(create_phik(i_t, bk))  # zeroth element of the iterative method
     bknew = beta.copy()  # basis coefficents of the next time step
     max_error = tol * np.linalg.norm(beta)
     for _ in range(N_iter_max):

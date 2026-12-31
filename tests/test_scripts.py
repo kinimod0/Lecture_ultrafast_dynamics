@@ -214,20 +214,20 @@ def test_hhg_times(hhg: dict[str, Any]) -> None:
     """The first saved states belong to the times in ts_plot."""
     psi = hhg["psi0"]
     for i_t in range(2 * hhg["ndt_save"]):
-        psi = hhg["CN"](float(hhg["ts"][i_t]), hhg["dt"], psi)
+        psi = hhg["crank_nicolson"](float(hhg["ts"][i_t]), hhg["dt"], psi)
     np.testing.assert_allclose(hhg["ts_plot"][2], hhg["ts"][2 * hhg["ndt_save"]])
     np.testing.assert_allclose(hhg["psi_t"][2], psi, atol=1e-12)
 
 
 def test_hhg_pade_order(hhg: dict[str, Any]) -> None:
-    """The error of CFM4_Pade decreases with the 4th power of the time step."""
+    """The error of magnus_4_pade decreases with the 4th power of the time step."""
     length = 40.0  # from the start of the pulse, since a sudden switch-on of the field would reduce the order
 
     def propagate(steps: int) -> np.ndarray:
         """Propagate the ground state from the start of the pulse."""
         psi = hhg["psi0"]
         for i_t in range(steps):
-            psi = hhg["CFM4_Pade"](i_t * length / steps, length / steps, psi)
+            psi = hhg["magnus_4_pade"](i_t * length / steps, length / steps, psi)
         return psi
 
     reference = propagate(800)
@@ -282,7 +282,7 @@ def test_hydrogen_norm(hydrogen: dict[str, Any]) -> None:
 
 def test_hydrogen_ehrenfest(hydrogen: dict[str, Any]) -> None:
     """The dipole moment d follows the Ehrenfest theorem d'' = -<cos(theta) / r^2> - E."""
-    field = hydrogen["Et"](hydrogen["ts"])[1:-1]
+    field = hydrogen["electric_field"](hydrogen["ts"])[1:-1]
     acceleration = np.diff(hydrogen["dip"].real, 2) / hydrogen["dt"] ** 2
     expected = -hydrogen["acc_dip"].real[1:-1] - field
     np.testing.assert_allclose(acceleration, expected, atol=0.02 * np.abs(field).max())
