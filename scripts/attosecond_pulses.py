@@ -437,3 +437,8 @@ plt.show()
 # 7. **Attosecond streaking:** how can such a short pulse be measured?
 #    Simulate an experiment in which the attosecond pulse ionizes the atom in the presence of a weak laser field.
 #    Plot the momentum distribution of the free electron as a function of the delay between both.
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#attosecond-pulses).

@@ -318,3 +318,8 @@ plt.show()
 # 6. **Three sites:** extend the script to a ring of three sites with three electrons.
 #    In circularly polarized light, a new interaction of the three spins appears in third order of the hopping.
 #    Which symmetry has to be broken for it?
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#hubbard-dimer).

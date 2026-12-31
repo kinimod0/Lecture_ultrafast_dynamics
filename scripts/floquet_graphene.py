@@ -360,3 +360,8 @@ plt.show()
 # 6. **Motion at the edge:** build a finite piece of graphene and place a wave packet at its edge.
 #    Follow its motion in the light.
 #    What happens when it reaches a corner or a missing atom?
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#graphene-in-circularly-polarized-light).

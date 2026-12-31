@@ -574,3 +574,8 @@ plt.show()
 #    How does their number depend on the time step and on the field strength?
 #    Explain this with the geometric series.
 # 7. **Matrix elements:** derive the matrix elements of $\hat{p}_z$ from the commutator.
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#hydrogen-atom).

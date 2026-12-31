@@ -466,3 +466,8 @@ plt.show()
 #    Estimate how small the time step would have to be to get the accuracy of *magnus_4_pade*.
 #    Then use *magnus_4_pade* and extend the region to xmin = -240, xmax = 240 and nx = 981, and plot the spectrum up to the 50th order (order_max = 50).
 #    What changes above the 30th order, and why?
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#high-harmonic-generation).

@@ -334,3 +334,8 @@ plt.show()
 #    Average the coherence $\rho_{ge}(t)$ after a $\pi/2$ pulse over many detunings with a Gaussian distribution of width 0.02 / fs.
 #    Then add a second pulse with $\theta = \pi$ at the time $\tau$.
 #    What happens at $t = 2\tau$, and what does its dependence on $\tau$ tell you?
+
+# %% [markdown]
+# **Further reading**
+#
+# Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#pump-probe-spectroscopy).
