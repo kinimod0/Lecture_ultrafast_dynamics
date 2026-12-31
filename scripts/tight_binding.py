@@ -458,6 +458,8 @@ plt.show()
 #    What does this imply for the points where the bands touch if one of the three hoppings is changed slightly?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#tight-binding-models).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#tight-binding-models).

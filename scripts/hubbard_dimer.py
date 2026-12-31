@@ -316,10 +316,12 @@ plt.show()
 #    How large is the double occupation during and after the pulse?
 #    Show that the spins are rotated by the angle $\int J(A(t))\,\mathrm{d}t$.
 # 6. **Three sites:** extend the script to a ring of three sites with three electrons.
-#    In circularly polarized light, a new interaction of the three spins appears in third order of the hopping.
+#    In circularly polarized light, a new interaction of the three spins appears in fourth order of the hopping.
 #    Which symmetry has to be broken for it?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#hubbard-dimer).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#hubbard-dimer).
