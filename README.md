@@ -6,14 +6,14 @@ The scripts are written for master's students in theoretical physics. We recomme
 
 | Script | You will learn | Runtime |
 |---|---|---|
-| 1. [Tight-binding models](TightBindingModels.py) | Band structures in real and in reciprocal space, band gaps and the Dirac points of graphene | a few seconds |
-| 2. [Two-level system](two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
-| 3. [Hubbard dimer](hubbard_dimer.py) | Schrieffer-Wolff transformation, exchange interaction and its control with a laser | a few seconds |
-| 4. [Pump-probe spectroscopy](pump_probe.py) | Density matrix and Lindblad equation, relaxation and dephasing and how to measure them | a few seconds |
-| 5. [Graphene in circularly polarized light](floquet_graphene.py) | Floquet bands, Berry curvature and Chern number, edge states of a topological insulator | a few seconds |
-| 6. [High harmonic generation](high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
-| 7. [Attosecond pulses](attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
-| 8. [Hydrogen atom](hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
+| 1. [Tight-binding models](scripts/tight_binding.py) | Band structures in real and in reciprocal space, band gaps and the Dirac points of graphene | a few seconds |
+| 2. [Two-level system](scripts/two_level_system.py) | Floquet theory, quasienergies and resonances in a periodic field | a few seconds |
+| 3. [Hubbard dimer](scripts/hubbard_dimer.py) | Schrieffer-Wolff transformation, exchange interaction and its control with a laser | a few seconds |
+| 4. [Pump-probe spectroscopy](scripts/pump_probe.py) | Density matrix and Lindblad equation, relaxation and dephasing and how to measure them | a few seconds |
+| 5. [Graphene in circularly polarized light](scripts/floquet_graphene.py) | Floquet bands, Berry curvature and Chern number, edge states of a topological insulator | a few seconds |
+| 6. [High harmonic generation](scripts/high_harmonic_generation.py) | Time propagation on a grid, the three-step model and the spectrum of a one-dimensional atom | about 20 s |
+| 7. [Attosecond pulses](scripts/attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
+| 8. [Hydrogen atom](scripts/hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
 The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
 
@@ -29,13 +29,13 @@ pip install -r requirements.txt
 ```
 
 ## Usage
-Each topic is a Python script that is divided into text and code cells with `# %%`. It can be run directly, for example with `python hydrogen_atom.py`, or cell by cell in editors such as VS Code.
+Each topic is a Python script in the directory [scripts](scripts) that is divided into text and code cells with `# %%`. It can be run directly, for example with `python scripts/hydrogen_atom.py`, or cell by cell in editors such as VS Code. The file [helpers.py](scripts/helpers.py) contains functions that several scripts share.
 
 To work with a Jupyter notebook instead, convert the script with [jupytext](https://jupytext.readthedocs.io/):
 
 ```bash
-jupytext --to ipynb --set-kernel python3 hydrogen_atom.py
-jupyter lab hydrogen_atom.ipynb
+jupytext --to ipynb --set-kernel python3 scripts/hydrogen_atom.py
+jupyter lab scripts/hydrogen_atom.ipynb
 ```
 
 JupyterLab can also open the scripts as notebooks without converting them: right-click on the file and select *Open With* → *Notebook*.
@@ -59,7 +59,7 @@ pre-commit install
 
 If the hook corrects a file, the commit is stopped. Check the changes, add them with `git add` and commit again.
 
-# Tight-Binding models
+# Tight-binding models
 Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
 Calculation of the band structure for the corresponding Hamiltonians and plotting of the lattices in real and reciprocal space.
 
@@ -134,7 +134,7 @@ Artificial one-dimensional atom of the form
 where *f*(*t*) is the envelope function of a sin² laser pulse. We choose Dirichlet boundary conditions, i.e. *ψ* = 0 at both ends of the grid.
 
 <p align = "center">
-<img src='figures/HHG.png' width = 400>
+<img src='figures/high_harmonic_generation.png' width = 400>
 </p>
 
 # Attosecond pulses
@@ -159,6 +159,6 @@ Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Met
 </p>
 
 <p align = "center">
-<img src='figures/Hydrogen_Pulse.png' width = 400>
-<img src='figures/Hydrogen_HHG.png' width = 400>
+<img src='figures/hydrogen_pulse.png' width = 400>
+<img src='figures/hydrogen_spectrum.png' width = 400>
 </p>

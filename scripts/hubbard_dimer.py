@@ -13,7 +13,7 @@
 # We use the smallest possible system, two sites with two electrons.
 # The Hamiltonian of the Hubbard model is
 # $$\hat{H} = -\sum_{\sigma}\left(\hat{c}^{\dagger}_{1\sigma}\hat{c}_{2\sigma} + \hat{c}^{\dagger}_{2\sigma}\hat{c}_{1\sigma}\right) + U\sum_{i}\hat{n}_{i\uparrow}\hat{n}_{i\downarrow}.$$
-# The first term is the hopping between the sites, as in *TightBindingModels.py*.
+# The first term is the hopping between the sites, as in *tight_binding.py*.
 # The second term is the Coulomb repulsion, which costs the energy $U$ if both electrons are on the same site.
 # All energies are given in units of the hopping amplitude, and we set $\hbar = 1$.
 #

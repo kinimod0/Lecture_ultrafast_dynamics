@@ -31,7 +31,7 @@ import scipy.sparse as ssp
 import scipy.sparse.linalg as ssla
 from scipy.linalg import get_lapack_funcs
 
-from classes_and_functions import build_derivative_matrices
+from helpers import build_derivative_matrices
 
 # %% [markdown]
 # ### Grid and ground state
@@ -58,14 +58,14 @@ rs = dr * i_r + (r_max - dr * nr) * (i_r / nr) ** 2  # radial grid with smoothly
 l = 0  # l for the ground state
 
 # calculation of the first and second derivative matrices including the boundary conditions
-from classes_and_functions import calculate_FDM_coefficients_DBC
+from helpers import calculate_FDM_coefficients_DBC
 
 # r = 0 is included for the correct distance to the first grid point and removed again afterwards
 _, second, drs = calculate_FDM_coefficients_DBC(np.concatenate(([0.0], rs)), order=1, return_dx=True)
 second, drs = second[1:], drs[1:]
 second_deriv = build_derivative_matrices(second, nr, 1, neumann=False)
 
-from classes_and_functions import build_jacobi_det_grid
+from helpers import build_jacobi_det_grid
 
 jac = build_jacobi_det_grid(drs, nr, order=1)
 
@@ -188,7 +188,7 @@ def Cll(l1: int, l2: int) -> float:
 # The vector potential is its negative integral, $A(t) = -\int_0^t E(t')\,\mathrm{d}t'$, which we calculate with a Gauss-Legendre quadrature.
 
 # %%
-from classes_and_functions import venvelope
+from helpers import venvelope
 
 
 def Et(t: float | np.ndarray) -> np.ndarray:

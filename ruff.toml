@@ -1,5 +1,6 @@
 target-version = "py313"
 line-length = 120
+src = ["scripts"] # helpers.py is imported from there
 
 [lint]
 # in addition to the default rules: docstrings (D) and type hints (ANN)
