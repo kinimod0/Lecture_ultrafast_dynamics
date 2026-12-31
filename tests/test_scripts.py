@@ -1,4 +1,4 @@
-"""Run all lecture scripts and compare their results with exact solutions and conservation laws."""
+"""Run all scripts and compare their results with exact solutions and conservation laws."""
 
 import runpy
 from collections.abc import Iterator

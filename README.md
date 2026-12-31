@@ -1,8 +1,10 @@
-# __Lecture: Ultrafast dynamics__
-Python scripts for the lecture using numerical concepts for propagation of physical systems in time and calculation of eigenenergies and other expectation values.
+# Ultrafast dynamics in Python
+What happens to atoms and solids in a strong laser field, within femtoseconds or even attoseconds? This repository contains tutorials that answer this question with small simulations. Each of them derives the physics, explains the numerical method and shows the results in plots.
+
+The tutorials are written for master's students in theoretical physics and can be used for self-study. You should know quantum mechanics and the basics of Python with NumPy. The scripts introduce all other concepts.
 
 ## Overview
-The scripts are written for master's students in theoretical physics. We recommend this order:
+We recommend this order:
 
 | Script | You will learn | Runtime |
 |---|---|---|
@@ -15,7 +17,7 @@ The scripts are written for master's students in theoretical physics. We recomme
 | 7. [Attosecond pulses](scripts/attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
 | 8. [Hydrogen atom](scripts/hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script explains the physics and the numerical method and ends with exercises. The solutions are not included.
+The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script ends with exercises. The solutions are not included.
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).
@@ -60,8 +62,8 @@ pre-commit install
 If the hook corrects a file, the commit is stopped. Check the changes, add them with `git add` and commit again.
 
 # Tight-binding models
-Two 1D tight-binding models with different number of orbitals and a model for the description of graphene as discussed in the lecture.
-Calculation of the band structure for the corresponding Hamiltonians and plotting of the lattices in real and reciprocal space.
+Two one-dimensional tight-binding models with one and two orbitals per unit cell, and a model of graphene.
+The script calculates their band structures and plots the lattice of graphene in real and reciprocal space.
 
 <p align = "center">
 <img src='figures/graphene_lattice.png' width = 500 alt = "Lattice of graphene in real and in reciprocal space">
@@ -152,7 +154,7 @@ A filter turns the harmonics into a train of attosecond pulses, two in each opti
 </p>
 
 # Hydrogen atom
-Propagation of atomic wavefunctions using the [*Multiphoton-Matrix-Iterative-Method*](https://journals.aps.org/pra/pdf/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
+Propagation of atomic wavefunctions using the [*Matrix Iterative Method*](https://doi.org/10.1103/PhysRevA.60.3125) on non-uniform grids. We use atomic units. The Hamiltonian reads
 
 <p align = "center">
 <img src='figures/eq_hydrogen.png' width = 405 alt = "Hamiltonian of the hydrogen atom in spherical coordinates: radial kinetic energy, centrifugal term and Coulomb potential">
