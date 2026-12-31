@@ -362,6 +362,8 @@ plt.show()
 #    What happens when it reaches a corner or a missing atom?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#graphene-in-circularly-polarized-light).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#graphene-in-circularly-polarized-light).

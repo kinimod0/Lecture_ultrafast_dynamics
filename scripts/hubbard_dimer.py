@@ -320,6 +320,8 @@ plt.show()
 #    Which symmetry has to be broken for it?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#hubbard-dimer).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#hubbard-dimer).

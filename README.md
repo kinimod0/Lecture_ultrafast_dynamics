@@ -17,7 +17,7 @@ We recommend this order:
 | 7. [Attosecond pulses](scripts/attosecond_pulses.py) | Split-operator method, time-frequency analysis, pulse trains and single attosecond pulses | a few seconds |
 | 8. [Hydrogen atom](scripts/hydrogen_atom.py) | Expansion in spherical harmonics, an iterative propagation method and ionization by a single photon | about 20 s |
 
-The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script ends with exercises. The solutions are not included.
+The attosecond pulses and the hydrogen atom build on the one-dimensional atom, the two-level system uses the analogy to Bloch's theorem, and the Hubbard dimer uses the Floquet theory from the two-level system. The pump-probe script adds the influence of the environment to the two-level system. Graphene in circularly polarized light combines the tight-binding models with the Floquet theory. Each script ends with exercises. The solutions are not included, but you can compare your results with the [expected results](docs/expected_results.md).
 
 ## Installation
 The scripts are tested with Python 3.13. All required packages and their versions are listed in [requirements.txt](requirements.txt).

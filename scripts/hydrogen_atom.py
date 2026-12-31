@@ -576,6 +576,8 @@ plt.show()
 # 7. **Matrix elements:** derive the matrix elements of $\hat{p}_z$ from the commutator.
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#hydrogen-atom).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#hydrogen-atom).

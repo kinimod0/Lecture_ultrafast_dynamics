@@ -336,6 +336,8 @@ plt.show()
 #    What happens at $t = 2\tau$, and what does its dependence on $\tau$ tell you?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#pump-probe-spectroscopy).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#pump-probe-spectroscopy).

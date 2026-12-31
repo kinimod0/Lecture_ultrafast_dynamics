@@ -231,6 +231,8 @@ plt.show()
 #    How many resonances do you find, and where are they?
 
 # %% [markdown]
-# **Further reading**
+# **Expected results and further reading**
+#
+# To check your results of the exercises, compare them with [docs/expected_results.md](../docs/expected_results.md#two-level-system).
 #
 # Publications and textbooks on this topic are listed in [docs/references.md](../docs/references.md#two-level-system).
